@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** `game` platform and games.md: games that aren't going for realism can be low poly; realistic 3D games have anatomically correct, proportionate humans, environment-driven lighting from motivated sources (windows, lamps, sunlight) instead of studio lighting, global illumination and natural darkness, physically based materials, and a continuous environment with no empty void, so the result looks like a photograph of a real place.
+
 ## v2.1.0 (2026-11-24)
 
 - **New:** Native in prototyping mode: CI on release tags only tests the app and never builds it; build native apps locally.
