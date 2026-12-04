@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** `game` platform and games.md: realistic 3D games use physically accurate directional lighting (a soft key light about 45 degrees off-axis with weaker fill), ambient occlusion, contact shadows, bounced light, physically based materials and a continuous, believable background with no empty void, while preserving the original geometry, proportions and colors, so the result looks like a real photograph.
+
 ## v2.1.0 (2026-11-24)
 
 - **New:** Native in prototyping mode: CI on release tags only tests the app and never builds it; build native apps locally.
