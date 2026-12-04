@@ -6,7 +6,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
-- **New:** `game` platform and games.md: games that aren't going for realism can be low poly; realistic 3D games have anatomically correct, proportionate humans, environment-driven lighting from motivated sources (windows, lamps, sunlight) instead of studio lighting, global illumination and natural darkness, physically based materials, and a continuous environment with no empty void, so the result looks like a photograph of a real place.
+- **New:** `game` platform and games.md: games that aren't going for realism can be low poly; realistic 3D games aim to be indistinguishable from a photograph, with environment-driven lighting from motivated sources, refined geometry instead of blocky primitives, anatomically correct humans, detailed physically based textures, subtle imperfections and variation, and a continuous environment with no empty void.
 
 ## v2.1.0 (2026-11-24)
 
