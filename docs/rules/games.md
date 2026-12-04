@@ -2,9 +2,14 @@
 
 For games and the tools built alongside them. Applies when the project's platforms include `game`. List it alongside the platform the game runs on, such as `frontend`, `mac` or `iOS`.
 
+## Art style
+
+- Games that don't aim for a realistic look can be low poly.
+- 3D games that aim for a realistic look follow [Realistic 3D](#realistic-3d).
+
 ## Realistic 3D
 
-Applies only when the game is 3D and aims for a realistic look. Stylized, flat-shaded and 2D games skip this section.
+Applies only when the game is 3D and aims for a realistic look. Low poly, stylized and 2D games skip this section.
 
 - Replace flat, evenly distributed illumination with physically accurate, directional lighting. Use a large, soft key light about 45 degrees off-axis and slightly above the subject, with weaker fill lighting to preserve natural shadow detail.
 - Emphasize three-dimensional form through gradual tonal transitions, realistic light falloff, ambient occlusion, contact shadows and indirect bounced lighting.
