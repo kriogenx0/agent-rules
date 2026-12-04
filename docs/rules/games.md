@@ -35,6 +35,20 @@ The goal is to turn a visibly computer-generated 3D environment into a photoreal
 - Add material-specific characteristics such as wood grain, fabric fibers, skin pores, paint irregularities, metal imperfections and subtle surface abrasions.
 - Avoid visibly repetitive texture patterns, stretched textures and unnaturally smooth surfaces.
 
+### Texture scale, repetition and surface variation
+
+- Textured surfaces never show easily recognizable repeating patterns, visible texture tiling, identical markings or predictable procedural noise.
+- Keep texture scale physically accurate relative to each object's dimensions. Wood grain, stone formations, fabric fibers, concrete pores and other material characteristics appear at their natural real-world size. Avoid oversized, undersized, stretched or disproportionately scaled textures.
+- Add surface variation across multiple spatial scales:
+  - Macro-scale: broad, subtle variations in coloration, weathering and material composition.
+  - Medium-scale: irregular grain, markings, imperfections and surface characteristics.
+  - Micro-scale: fine pores, fibers, scratches and microscopic roughness.
+- Use stochastic texture sampling, randomized UV offsets, texture blending and non-repeating material variations to eliminate recognizable patterns and visible texture boundaries.
+- Large, flat surfaces never look visually uniform or artificially featureless. Add subtle variations in roughness, reflectivity, coloration and surface normals without compromising their intended material characteristics.
+- Natural lighting, indirect illumination, shadow gradients, reflections and environmental occlusion further break up visual uniformity. Lighting interacts with the texture rather than simply lighting it evenly.
+- Don't bake artificial shadows or highlights into base-color textures. Surface shading responds dynamically to actual environmental light sources.
+- The viewer should perceive a continuous, naturally varied physical material rather than a repeating image applied to a geometric surface. All variations stay subtle, physically plausible and free of obvious procedural patterns.
+
 ### Nuance and imperfections
 
 - Add subtle, naturally occurring imperfections throughout the scene where they fit the context: minor discoloration, unevenness, creases, wrinkles, scratches, edge wear, fingerprints, dust and other signs of physical existence.
