@@ -11,6 +11,7 @@ For games and the tools built alongside them. Applies when the project's platfor
 
 Applies only when the game is 3D and aims for a realistic look. Low poly, stylized and 2D games skip this section.
 
+- Humans are anatomically correct and proportionate.
 - Replace flat, evenly distributed illumination with physically accurate, directional lighting. Use a large, soft key light about 45 degrees off-axis and slightly above the subject, with weaker fill lighting to preserve natural shadow detail.
 - Emphasize three-dimensional form through gradual tonal transitions, realistic light falloff, ambient occlusion, contact shadows and indirect bounced lighting.
 - Use physically based material shading with variable surface roughness, natural specular highlights, subtle microtexture, and subsurface scattering where appropriate.
