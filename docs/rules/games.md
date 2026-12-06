@@ -7,6 +7,14 @@ For games and the tools built alongside them. Applies when the project's platfor
 - Games that don't aim for a realistic look can be low poly.
 - 3D games that aim for a realistic look follow [Realistic 3D](#realistic-3d).
 
+## 3D collision
+
+Applies to every 3D game, realistic or not.
+
+- No clipping: characters, objects and the camera never pass partly into walls, floors or each other.
+- No invisible barriers: anything that blocks movement is visible as something that would block it.
+- Characters and objects never travel through other objects unless the design intends it (such as a ghost or a portal).
+
 ## Realistic 3D
 
 Applies only when the game is 3D and aims for a realistic look. Low poly, stylized and 2D games skip this section.
