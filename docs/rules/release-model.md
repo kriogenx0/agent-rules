@@ -9,7 +9,7 @@ Every repo picks one release model in `docs/project/settings.md` (see [project-s
 | CI on main pushes | No | No |
 | Release | Cut a release branch, CI passes, bump, tag, deploy | Merge, bump, tag, deploy |
 
-Both models share the rules in [conventions.md](conventions.md) (rebase merges, deleting merged branches, when to commit), [versioning.md](versioning.md) (the version is bumped and tagged only by `make release`), and [deployment.md](deployment.md) (deploy only a commit whose checks passed). Backlog tasks keep the branch workflow in [backlog-mode.md](backlog-mode.md) in either model. With [prototyping mode](prototyping-mode.md) on, ordinary changes go straight to main in either model, and native apps keep the CI rules in [native.md](native.md) (CI on release tags only, tests only), which take precedence over the CI triggers below.
+Both models version releases with semver (`vX.Y.Z` tags; see [versioning.md](versioning.md)), and only the flow around a release differs. Both share the rules in [conventions.md](conventions.md) (rebase merges, deleting merged branches, when to commit), [versioning.md](versioning.md) (which part to bump; the version is bumped and tagged only by `make release`), and [deployment.md](deployment.md) (deploy only a commit whose checks passed). Backlog tasks keep the branch workflow in [backlog-mode.md](backlog-mode.md) in either model. With [prototyping mode](prototyping-mode.md) on, ordinary changes go straight to main in either model, and native apps keep the CI rules in [native.md](native.md) (CI on release tags only, tests only), which take precedence over the CI triggers below.
 
 ### 1. Trunk-based with tagged releases (`trunk`)
 
@@ -24,7 +24,7 @@ Both models share the rules in [conventions.md](conventions.md) (rebase merges, 
   ```
 
 - **Cutting a release.** When the user says to release:
-  1. Create `release/<next version>` (e.g. `release/1.4.0`) from up-to-date `origin/main` and push it. CI runs on it.
+  1. Create `release/<next semver>` (e.g. `release/1.4.0`) from up-to-date `origin/main` and push it. CI runs on it.
   2. If CI fails, commit fixes to the release branch until it passes.
   3. Once CI passes, run `make release` (or the project's release command) on the release branch: it bumps the version, commits it, and pushes the `v*` tag.
   4. The tag runs the tests again and then deploys that exact commit.
