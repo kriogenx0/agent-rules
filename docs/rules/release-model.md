@@ -76,7 +76,7 @@ Other common models, and why they aren't options here. Don't set a repo up with 
 
 - **GitHub Flow** (short-lived feature branches and pull requests, and main deploys on every merge): it's `pull-requests` and `continuous` combined. Use `pull-requests` when work needs review, or `continuous` when it doesn't.
 - **Git Flow** (long-lived `develop` and `main` branches, plus feature, release and hotfix branches): built for boxed software with several versions in support. The extra long-lived branches add merges and drift without helping apps that ship one version.
-- **Environment branches / GitLab Flow** (merging into `staging` or `production` deploys there): environments are deployment targets, not branches. Promote the same tested commit or tag through environments in the pipeline instead.
+- **Environment branches / GitLab Flow** (merging into `staging` or `production` deploys there): an environment isn't a line of development, it's a point in time: whatever is deployed there. That's a tag, not a branch. Deploy a tag (or commit) to each environment and promote the same tested tag from one to the next; never keep a branch per environment.
 
 ### Applying a model to a repo
 
