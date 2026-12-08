@@ -79,7 +79,6 @@ Other common models, and why they aren't options here. Don't set a repo up with 
 - **Environment branches / GitLab Flow** (merging into `staging` or `production` deploys there): environments are deployment targets, not branches. Promote the same tested commit or tag through environments in the pipeline instead.
 - **Release trains** (whatever is on main ships on a fixed schedule): a schedule is a choice of when to say "release", which `trunk` already supports.
 - **Stacked diffs** (small dependent changes reviewed one at a time with tools such as Graphite or Sapling): needs extra tooling and a reviewer for every change. Keep pull requests small in `pull-requests` instead.
-- **Forking workflow** (contributors send pull requests from their own forks): for open-source projects with outside contributors. These repos are worked on by their owner and agents with direct access.
 
 ### Applying a model to a repo
 
