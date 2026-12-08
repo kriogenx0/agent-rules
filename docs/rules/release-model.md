@@ -7,7 +7,7 @@ Every repo picks one release model in `docs/project/settings.md` (see [project-s
 | Where work lands | Commits go straight to main | Feature branches, merged through pull requests | Commits go straight to main |
 | CI runs on | Release branches and release tags | Pull requests that are ready for review, and release tags | Every push to main |
 | CI on main pushes | No | No | Yes: test, build and deploy |
-| Release | Cut a release branch, CI passes, bump, tag, deploy | Merge, bump, tag, deploy | None: every commit on main ships |
+| Release | After each change, ask the user to release; then cut a release branch, CI passes, bump, tag, deploy | Once CI passes, ask the user to release; releasing merges the branch, then bump, tag, deploy | None: every commit on main ships |
 
 `trunk` and `pull-requests` version releases with semver (`vX.Y.Z` tags; see [versioning.md](versioning.md)), and only the flow around a release differs; `continuous` has no releases (see below). All three share the rules in [conventions.md](conventions.md) (rebase merges, deleting merged branches, when to commit), [versioning.md](versioning.md) (which part to bump; the version is bumped and tagged only by `make release`), and [deployment.md](deployment.md) (deploy only a commit whose checks passed). Backlog tasks keep the branch workflow in [backlog-mode.md](backlog-mode.md) in every model. With [prototyping mode](prototyping-mode.md) on, ordinary changes go straight to main in every model, and native apps keep the CI rules in [native.md](native.md) (CI on release tags only, tests only), which take precedence over the CI triggers below.
 
@@ -23,6 +23,7 @@ Every repo picks one release model in `docs/project/settings.md` (see [project-s
       tags: ['v*']
   ```
 
+- **Ask to release after a change.** Once a change is committed and pushed to main, ask the user whether to release it. Don't release without their yes; if they say no, the change waits on main for the next release.
 - **Cutting a release.** When the user says to release:
   1. Create `release/<next semver>` (e.g. `release/1.4.0`) from up-to-date `origin/main` and push it. CI runs on it.
   2. If CI fails, commit fixes to the release branch until it passes.
@@ -49,8 +50,8 @@ Every repo picks one release model in `docs/project/settings.md` (see [project-s
   ```
 
   `ready_for_review` isn't one of the default `pull_request` types, so list it. GitHub won't merge a draft pull request, so a skipped draft run never lets unchecked code in.
-- **Merge when CI passes.** Rebase onto the latest `origin/main`, let CI pass, then rebase merge and delete the branch (see [conventions.md](conventions.md)).
-- **Release after merging.** When the user says to release, run `make release` (or the project's release command) on up-to-date main: it bumps the version, commits it, and pushes the `v*` tag. The tag runs the tests and then deploys that exact commit. Wait for the deploy to finish and verify it. If it fails, or production shows a problem, fix it in a new pull request and release again as a patch.
+- **Ask to release once CI passes.** When the pull request is ready and CI passes, ask the user to release it. Releasing is what merges the branch: don't merge before the user says to release.
+- **Releasing merges, then tags.** When the user says to release: rebase the branch onto the latest `origin/main`, let CI pass, rebase merge it and delete the branch (see [conventions.md](conventions.md)), then run `make release` (or the project's release command) on up-to-date main: it bumps the version, commits it, and pushes the `v*` tag. The tag runs the tests and then deploys that exact commit. Wait for the deploy to finish and verify it. If it fails, or production shows a problem, fix it in a new pull request and release again as a patch.
 
 ### 3. Continuous deployment (`continuous`)
 

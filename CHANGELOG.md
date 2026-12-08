@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **Breaking:** Release models: in `pull-requests`, agents no longer merge when CI passes; they ask the user to release, and releasing is what merges the branch (then bump, tag, deploy).
+- **New:** Release models: in `trunk`, after each change is pushed to main, agents ask the user whether to release it.
 ## v3.1.0 (2026-12-08)
 
 - **New:** When agent-rules is added to a repo, or its settings have no `Release model` line, agents ask the user which release model they prefer and record it (project-settings.md, release-model.md); `trunk` applies until they answer.
