@@ -1,6 +1,6 @@
 ## Release Model
 
-Every repo picks one release model in `docs/project/settings.md` (see [project-settings.md](project-settings.md)): how changes reach main, when CI runs, and how a release is cut and deployed. If the setting is missing, use `trunk`. Change the setting only when the user asks.
+Every repo picks one release model in `docs/project/settings.md` (see [project-settings.md](project-settings.md)): how changes reach main, when CI runs, and how a release is cut and deployed. If the setting is missing, or agent-rules has just been added to the repo, ask the user which model they prefer and record it, using `trunk` until they answer. Otherwise change the setting only when the user asks.
 
 | | 1. `trunk` (default) | 2. `pull-requests` | 3. `continuous` |
 | --- | --- | --- | --- |

@@ -6,6 +6,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** When agent-rules is added to a repo, or its settings have no `Release model` line, agents ask the user which release model they prefer and record it (project-settings.md, release-model.md); `trunk` applies until they answer.
 - **New:** Versioning: if the session can't push the release commit or tag (403, or blocked), run `make release` on the user's available Mac instead of handing the command back.
 
 ## v3.0.0 (2026-12-08)
