@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** Versioning: if the session can't push the release commit or tag (403, or blocked), run `make release` on the user's available Mac instead of handing the command back.
+
 ## v3.0.0 (2026-12-08)
 
 - **Breaking:** Release models (release-model.md): each repo sets `Release model` in `docs/project/settings.md`. `trunk`, the default, commits straight to main with no CI on main, and releases by cutting a `release/*` branch that runs CI before `make release` tags and deploys it. `pull-requests` uses feature branches whose CI runs only once a pull request is marked ready for review (drafts skip it), then releases from main after merging. `continuous` tests, builds and deploys every push to main, with no releases or tags, and can hide unfinished work behind feature flags. The doc lists the models not offered (GitHub Flow, Git Flow, environment branches) and why. Releases keep semver. Agents ask before changing a repo's existing CI triggers to match.
