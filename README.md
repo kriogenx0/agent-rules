@@ -14,11 +14,12 @@ Each repo copies `docs/rules/` from here and keeps its own `docs/project/`. Its 
 Every repo also keeps `docs/project/settings.md` (start from [templates/settings.md](templates/settings.md)), which records:
 
 - **Platforms:** which of frontend, backend, mac, iOS, audio-plugin, marketing-site, game the repo is for. Only rules for those platforms apply.
+- **Release model:** `trunk` (default: commits go to main, CI runs on release branches and tags) or `pull-requests` (feature branches, CI on pull requests once they're ready for review).
 - **Prototyping mode:** `on` means ordinary changes go directly to main; backlog tasks use branches, and completed ones merge to main automatically.
 
 ## Rules
 
-- [project-settings.md](docs/rules/project-settings.md): the per-repo settings file (platforms, prototyping mode), and the audit-and-fix required when rules are first added to a repo. Read first.
+- [project-settings.md](docs/rules/project-settings.md): the per-repo settings file (platforms, release model, prototyping mode), and the audit-and-fix required when rules are first added to a repo. Read first.
 - [conventions.md](docs/rules/conventions.md): general code, test, and git conventions.
 - [code-requirements.md](docs/rules/code-requirements.md): coding standards (DRY, data files, linting, folder structure, web app architecture).
 - [frontend.md](docs/rules/frontend.md): styles (SCSS), class names, the volta component library, UI components, views, API clients, accessibility.
@@ -35,6 +36,7 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [feature-docs.md](docs/rules/feature-docs.md): what goes in a `docs/features/` doc.
 - [deployment.md](docs/rules/deployment.md): hands off production and the general deployment standard.
 - [make-files.md](docs/rules/make-files.md): standard make targets.
+- [release-model.md](docs/rules/release-model.md): the two release models a repo can pick: trunk-based with release branches and tags (default), or pull requests with CI only on ready (non-draft) pull requests.
 - [versioning.md](docs/rules/versioning.md): semver in a project's `VERSION` file, bumped only by `make release`.
 
 ## Versioning

@@ -6,6 +6,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **Breaking:** Release models (release-model.md): each repo sets `Release model` in `docs/project/settings.md`. `trunk`, the default, commits straight to main with no CI on main, and releases by cutting a `release/*` branch that runs CI before `make release` tags and deploys it. `pull-requests` uses feature branches whose CI runs only once a pull request is marked ready for review (drafts skip it), then releases from main after merging. Agents ask before changing a repo's existing CI triggers to match.
 - **New:** `game` platform and games.md: games that aren't going for realism can be low poly; 3D games have no clipping, no invisible barriers and no passing through objects unless intended; realistic 3D games aim to be indistinguishable from a photograph, with environment-driven lighting from motivated sources, refined geometry instead of blocky primitives, anatomically correct humans, detailed physically based textures at real-world scale with no visible tiling or repetition, subtle imperfections and variation, and a continuous environment with no empty void.
 
 ## v2.1.0 (2026-11-24)

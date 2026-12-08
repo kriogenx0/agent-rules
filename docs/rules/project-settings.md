@@ -6,6 +6,7 @@ Every repo keeps a short settings file at `docs/project/settings.md`, in this sh
 ## Project Settings
 
 - **Platforms:** frontend, backend
+- **Release model:** trunk
 - **Prototyping mode:** off
 ```
 
@@ -22,6 +23,10 @@ One or more of:
 - `game`: a game. Listed alongside the platform it runs on, such as `frontend`, `mac` or `iOS`.
 
 Apply only the rules for the listed platforms: [backend.md](backend.md) for `backend`, [frontend.md](frontend.md) and [design-principles.md](design-principles.md) for `frontend`, and [native.md](native.md) plus the platform's own conventions (and the design principles, where they make sense natively) for `mac` and `iOS`, [audio-plugins.md](audio-plugins.md) for `audio-plugin`, and [marketing-sites.md](marketing-sites.md) plus the code standards in [frontend.md](frontend.md) for `marketing-site` (marketing pages are exempt from the design principles), and [games.md](games.md) for `game`. Platforms not listed are out of scope here; for example, don't add a backend to a `frontend`-only repo, and don't assume an iOS app lives in a `frontend` repo.
+
+### Release model
+
+`trunk` or `pull-requests` (default `trunk`). How changes reach main, when CI runs, and how releases are cut and deployed; see [release-model.md](release-model.md). Change the file only when the user asks.
 
 ### Prototyping mode
 
