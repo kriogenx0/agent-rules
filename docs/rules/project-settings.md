@@ -26,7 +26,7 @@ Apply only the rules for the listed platforms: [backend.md](backend.md) for `bac
 
 ### Release model
 
-`trunk` or `pull-requests` (default `trunk`). How changes reach main, when CI runs, and how releases are cut and deployed; see [release-model.md](release-model.md). Change the file only when the user asks.
+`trunk`, `pull-requests` or `continuous` (default `trunk`). How changes reach main, when CI runs, and how releases are cut and deployed; see [release-model.md](release-model.md). Change the file only when the user asks.
 
 ### Prototyping mode
 

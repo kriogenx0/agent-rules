@@ -14,7 +14,7 @@ Each repo copies `docs/rules/` from here and keeps its own `docs/project/`. Its 
 Every repo also keeps `docs/project/settings.md` (start from [templates/settings.md](templates/settings.md)), which records:
 
 - **Platforms:** which of frontend, backend, mac, iOS, audio-plugin, marketing-site, game the repo is for. Only rules for those platforms apply.
-- **Release model:** `trunk` (default: commits go to main, CI runs on release branches and tags) or `pull-requests` (feature branches, CI on pull requests once they're ready for review).
+- **Release model:** `trunk` (default: commits go to main, CI runs on release branches and tags), `pull-requests` (feature branches, CI on pull requests once they're ready for review), or `continuous` (every commit to main is tested, built and deployed; no releases).
 - **Prototyping mode:** `on` means ordinary changes go directly to main; backlog tasks use branches, and completed ones merge to main automatically.
 
 ## Rules
@@ -36,7 +36,7 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [feature-docs.md](docs/rules/feature-docs.md): what goes in a `docs/features/` doc.
 - [deployment.md](docs/rules/deployment.md): hands off production and the general deployment standard.
 - [make-files.md](docs/rules/make-files.md): standard make targets.
-- [release-model.md](docs/rules/release-model.md): the two release models a repo can pick: trunk-based with release branches and tags (default), or pull requests with CI only on ready (non-draft) pull requests.
+- [release-model.md](docs/rules/release-model.md): the three release models a repo can pick: trunk-based with release branches and tags (default), pull requests with CI only on ready (non-draft) pull requests, or continuous deployment of every commit to main.
 - [versioning.md](docs/rules/versioning.md): semver in a project's `VERSION` file, bumped only by `make release`.
 
 ## Versioning

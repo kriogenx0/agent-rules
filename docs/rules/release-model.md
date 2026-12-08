@@ -2,14 +2,14 @@
 
 Every repo picks one release model in `docs/project/settings.md` (see [project-settings.md](project-settings.md)): how changes reach main, when CI runs, and how a release is cut and deployed. If the setting is missing, use `trunk`. Change the setting only when the user asks.
 
-| | 1. `trunk` (default) | 2. `pull-requests` |
-| --- | --- | --- |
-| Where work lands | Commits go straight to main | Feature branches, merged through pull requests |
-| CI runs on | Release branches and release tags | Pull requests that are ready for review, and release tags |
-| CI on main pushes | No | No |
-| Release | Cut a release branch, CI passes, bump, tag, deploy | Merge, bump, tag, deploy |
+| | 1. `trunk` (default) | 2. `pull-requests` | 3. `continuous` |
+| --- | --- | --- | --- |
+| Where work lands | Commits go straight to main | Feature branches, merged through pull requests | Commits go straight to main |
+| CI runs on | Release branches and release tags | Pull requests that are ready for review, and release tags | Every push to main |
+| CI on main pushes | No | No | Yes: test, build and deploy |
+| Release | Cut a release branch, CI passes, bump, tag, deploy | Merge, bump, tag, deploy | None: every commit on main ships |
 
-Both models version releases with semver (`vX.Y.Z` tags; see [versioning.md](versioning.md)), and only the flow around a release differs. Both share the rules in [conventions.md](conventions.md) (rebase merges, deleting merged branches, when to commit), [versioning.md](versioning.md) (which part to bump; the version is bumped and tagged only by `make release`), and [deployment.md](deployment.md) (deploy only a commit whose checks passed). Backlog tasks keep the branch workflow in [backlog-mode.md](backlog-mode.md) in either model. With [prototyping mode](prototyping-mode.md) on, ordinary changes go straight to main in either model, and native apps keep the CI rules in [native.md](native.md) (CI on release tags only, tests only), which take precedence over the CI triggers below.
+`trunk` and `pull-requests` version releases with semver (`vX.Y.Z` tags; see [versioning.md](versioning.md)), and only the flow around a release differs; `continuous` has no releases (see below). All three share the rules in [conventions.md](conventions.md) (rebase merges, deleting merged branches, when to commit), [versioning.md](versioning.md) (which part to bump; the version is bumped and tagged only by `make release`), and [deployment.md](deployment.md) (deploy only a commit whose checks passed). Backlog tasks keep the branch workflow in [backlog-mode.md](backlog-mode.md) in every model. With [prototyping mode](prototyping-mode.md) on, ordinary changes go straight to main in every model, and native apps keep the CI rules in [native.md](native.md) (CI on release tags only, tests only), which take precedence over the CI triggers below.
 
 ### 1. Trunk-based with tagged releases (`trunk`)
 
@@ -51,6 +51,23 @@ Both models version releases with semver (`vX.Y.Z` tags; see [versioning.md](ver
   `ready_for_review` isn't one of the default `pull_request` types, so list it. GitHub won't merge a draft pull request, so a skipped draft run never lets unchecked code in.
 - **Merge when CI passes.** Rebase onto the latest `origin/main`, let CI pass, then rebase merge and delete the branch (see [conventions.md](conventions.md)).
 - **Release after merging.** When the user says to release, run `make release` (or the project's release command) on up-to-date main: it bumps the version, commits it, and pushes the `v*` tag. The tag runs the tests and then deploys that exact commit. Wait for the deploy to finish and verify it. If it fails, or production shows a problem, fix it in a new pull request and release again as a patch.
+
+### 3. Continuous deployment (`continuous`)
+
+The noisy option: every commit to main is tested, built and deployed, and nobody maintains releases.
+
+- **No feature branches, no pull requests.** Each commit goes to main. Run the tests locally (`make test`) before every push.
+- **Every push to main deploys.** Workflows trigger on pushes to main; the deploy job depends on the test and build jobs and deploys that exact commit:
+
+  ```yaml
+  on:
+    push:
+      branches: [main]
+  ```
+
+- **Pushing main is a production deploy.** So push main only when the user asks (or with [prototyping mode](prototyping-mode.md) on, which authorizes it), and after each push wait for the deploy to finish and verify it (see [deployment.md](deployment.md)). If it fails, or production shows a problem, fix it with a new commit on main, which deploys again.
+- **No releases.** No release branches, no `v*` tags and no `make release`. A deploy is identified by its commit SHA (tag images and artifacts with it). If the project has a `VERSION` file, leave it alone unless the user asks to bump it; then follow [versioning.md](versioning.md) (semver).
+- **Serialized deploys.** Pushes arrive faster than deploys finish, so serialize them (see [deployment.md](deployment.md)): a newer push waits for the running deploy rather than interrupting it.
 
 ### Applying a model to a repo
 
