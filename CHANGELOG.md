@@ -6,6 +6,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** Games: each game records its aesthetic (realistic, stylized, low poly, pixel art and so on) and every part of the game holds to it; the realism rules apply only to realistic games. Every game has immediate input, feedback for each action, remappable controls, a steady frame rate on a fixed timestep, saves that can't be lost or corrupted, and accessibility options. Realistic games also need realistic behavior to match the visuals: physics with plausible weight and materials, weighted animation with planted feet and smooth blends, a camera that behaves like a real one, positioned and varied audio, characters with believable motives and navigation, and a world with consistent scale, weather and lasting changes.
 - **Breaking:** Release models: in `pull-requests`, agents no longer merge when CI passes; they ask the user to release, and releasing is what merges the branch (then bump, tag, deploy).
 - **New:** Release models: in `trunk`, after each change is pushed to main, agents ask the user whether to release it.
 
