@@ -2,10 +2,29 @@
 
 For games and the tools built alongside them. Applies when the project's platforms include `game`. List it alongside the platform the game runs on, such as `frontend`, `mac` or `iOS`.
 
-## Art style
+## Aesthetic
 
-- Games that don't aim for a realistic look can be low poly.
-- 3D games that aim for a realistic look follow [Realistic 3D](#realistic-3d).
+Games have different aesthetics, and the rules follow the one each game chooses.
+
+- Each game records its aesthetic as an `Aesthetic` line in `docs/project/settings.md`, such as realistic, stylized, low poly, cel-shaded, pixel art, hand-drawn or voxel. If it isn't recorded, ask the user before making art, lighting or animation decisions.
+- Every part of the game holds to that aesthetic: models, textures, lighting, UI, effects, animation and sound all look and feel like they belong to the same world. Mixing styles is a deliberate choice, never an accident.
+- Within any aesthetic, keep things believable on its own terms: consistent scale and proportions, motion with weight and timing that suit the style, and feedback for every action. A cartoon jump can squash and stretch, but it still lands where the player expects.
+- Games that don't aim for a realistic look can be low poly, flat-shaded or otherwise simplified, and skip the realism sections.
+- Realistic 3D games follow [Realistic 3D](#realistic-3d), and every realistic game, 2D or 3D, follows [Realistic behavior](#realistic-behavior).
+
+## Play and feel
+
+Applies to every game.
+
+- Input feels immediate. The game responds to an input on the next frame it can, and input-to-screen latency stays under 100ms. Never drop or queue inputs so the player acts late.
+- Every action gives feedback the player can see or hear: a hit, a pickup, damage, a blocked move, a failed action.
+- Controls can be remapped, and the game supports keyboard and mouse, game controllers and touch where its platforms have them. On-screen prompts match the device the player is using.
+- The frame rate stays steady at the target (at least 60 fps on the target hardware, or 30 fps for a deliberately cinematic game) with no stutters during play. Loading, streaming and shader compilation happen out of the player's way.
+- Simulation runs on a fixed timestep, so speed, physics and difficulty don't change with frame rate.
+- Progress is never lost: the game saves automatically at sensible points, saves are written so a crash or power loss mid-save can't corrupt them, and quitting keeps the player's place.
+- Pausing stops everything that can hurt the player. Settings for graphics, audio, controls, subtitles and accessibility are reachable from the pause menu.
+- Accessibility: subtitles with speaker names, adjustable text size, colorblind-safe cues (never color alone), options to reduce camera shake, flashing and motion blur, and difficulty or assist options where the game has challenge.
+- The player always knows what to do next and why they failed. Teach mechanics by play rather than walls of text.
 
 ## 3D collision
 
@@ -93,3 +112,55 @@ The goal is to turn a visibly computer-generated 3D environment into a photoreal
 - Avoid the look of a video game, low poly model, architectural mockup, plastic figurine or artificially rendered scene.
 - Prioritize subtlety, physical accuracy, organic variation, material richness and photographic realism. Every surface and object has the visual complexity and nuanced imperfections found in the physical world.
 - The final result should be visually indistinguishable from a photograph captured in a real, physically existing environment.
+
+## Realistic behavior
+
+Applies only to games whose aesthetic is realistic, 3D or not, alongside the visual rules above. Realistic visuals with floaty physics, robotic movement or flat sound still look fake, so how things move, sound and behave must match how they look.
+
+### Physics
+
+- Objects have plausible mass, weight and inertia. Heavy things are slow to start and stop; light things are easily moved and settle quickly.
+- Gravity, friction, bounce and drag match the material: wood thuds, metal rings and rebounds, cloth folds and drapes, liquids splash and pool.
+- Momentum carries through: vehicles skid, lean and roll with weight transfer; characters can't stop or turn instantly at speed.
+- Objects come to rest naturally. No jittering, endless sliding, sinking or objects balanced in impossible positions.
+- Destruction and deformation follow the material: glass shatters, wood splinters, metal dents and bends, fabric tears.
+- Cloth, hair, foliage and water react to movement, wind and contact.
+
+### Animation and movement
+
+- Characters move with real weight: anticipation before an action, follow-through after it, and natural acceleration and deceleration.
+- Feet plant on the ground without sliding, and adapt to slopes, stairs and uneven terrain. Hands reach and grip what they hold.
+- Transitions between animations blend smoothly, never snapping from one pose to another.
+- Movement speed matches the animation: stride length and footfalls line up with ground speed.
+- Avoid perfectly repeated cycles. Idle motion includes breathing, weight shifts and small variations, and repeated actions vary slightly each time.
+- Faces show emotion with believable eye movement, blinking and lip sync matched to speech.
+- Turning, starting and stopping follow the body's limits rather than rotating on the spot.
+
+### Camera
+
+- The camera behaves like a real camera or a real person's view: plausible lens focal length, depth of field, exposure that adapts to bright and dark areas, and motion blur at natural shutter speeds.
+- Camera movement has weight and smoothing. It never snaps, jitters or clips into geometry.
+- Lens effects (flare, chromatic aberration, grain, vignetting) stay subtle and physically motivated, and can be turned down in settings.
+
+### Audio
+
+- Every visible event that would make a sound makes one: footsteps on each surface type, impacts by material, cloth movement, and machinery.
+- Sound is positioned in 3D space, falls off with distance, and is muffled or reflected by walls, rooms and obstacles. Indoor spaces have reverb that fits their size and materials.
+- Ambient sound fills the world: wind, distant traffic, birds, room tone. Silence is used only on purpose.
+- Repeated sounds use several variations with slight pitch and volume changes so they never sound identical.
+- Sound and picture stay in sync.
+
+### Characters and behavior
+
+- Characters act with believable motivation: they react to what they see and hear, remember recent events and pursue goals instead of standing in place.
+- They navigate naturally: avoid each other and obstacles, take sensible paths, open doors, and never walk into walls or get stuck.
+- Crowds vary in appearance, clothing, height, build, speed and behavior. No identical twins standing side by side.
+- Characters react to the player and the world: they look toward sounds, flinch at danger, shelter from rain and respond to changes in lighting or weather.
+- Enemies and opponents make human-like mistakes and use cover, flanking and retreat rather than perfect aim or charging blindly.
+
+### World
+
+- Time of day and weather, where the game has them, change lighting, shadows, surfaces (wet, snowy, dusty), sound and character behavior together.
+- The world shows that people live in it: wear on frequently used paths, objects placed by use rather than in neat rows, and signs of recent activity.
+- Scale is real-world accurate: doorways, stairs, furniture, vehicles and people share consistent proportions.
+- Physical changes persist: broken objects stay broken, footprints and tire tracks fade gradually, and moved objects stay where they were left, within the game's performance budget.

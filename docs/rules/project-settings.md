@@ -20,7 +20,7 @@ One or more of:
 - `iOS`: a native iOS app.
 - `audio-plugin`: an audio plugin (effect or instrument) and any host app that tests it. Listed alongside the platform it runs on, such as `mac`.
 - `marketing-site`: a public site that sells or explains a product, app or company. Listed alongside `frontend` when the same repo holds the app too.
-- `game`: a game. Listed alongside the platform it runs on, such as `frontend`, `mac` or `iOS`.
+- `game`: a game. Listed alongside the platform it runs on, such as `frontend`, `mac` or `iOS`. A game's settings also add an `Aesthetic` line (such as `realistic`, `stylized` or `pixel art`); see [games.md](games.md#aesthetic).
 
 Apply only the rules for the listed platforms: [backend.md](backend.md) for `backend`, [frontend.md](frontend.md) and [design-principles.md](design-principles.md) for `frontend`, and [native.md](native.md) plus the platform's own conventions (and the design principles, where they make sense natively) for `mac` and `iOS`, [audio-plugins.md](audio-plugins.md) for `audio-plugin`, and [marketing-sites.md](marketing-sites.md) plus the code standards in [frontend.md](frontend.md) for `marketing-site` (marketing pages are exempt from the design principles), and [games.md](games.md) for `game`. Platforms not listed are out of scope here; for example, don't add a backend to a `frontend`-only repo, and don't assume an iOS app lives in a `frontend` repo.
 

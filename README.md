@@ -27,7 +27,7 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [native.md](docs/rules/native.md): macOS and iOS apps, including their make targets and running CI only on release tags, and only to test, in prototyping mode.
 - [audio-plugins.md](docs/rules/audio-plugins.md): audio plugins: knobs and other controls, parameters, and the realtime audio thread.
 - [marketing-sites.md](docs/rules/marketing-sites.md): marketing sites: creative design exempt from the design principles, screenshots, video and large imagery, SEO, GEO, sitemap, favicon, Open Graph, performance, calls to action and analytics.
-- [games.md](docs/rules/games.md): games, including lighting and materials for realistic 3D games.
+- [games.md](docs/rules/games.md): games: play and feel, 3D collision, and realism in visuals, physics, animation, camera, audio, characters and the world.
 - [design-principles.md](docs/rules/design-principles.md): UI and interaction principles every app page must meet (marketing sites are exempt).
 - [documentation.md](docs/rules/documentation.md): where docs live and what they must cover.
 - [backlog.md](docs/rules/backlog.md): how backlog tasks (`docs/backlog/`) are written, picked up, and completed.
