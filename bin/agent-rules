@@ -4,8 +4,9 @@
 #
 #   agent-rules install-global      write global/ into ~/.claude/CLAUDE.md and ~/.codex/AGENTS.md
 #   agent-rules uninstall-global    remove that managed block again
-#   agent-rules install  <repo>     set a repo up: Makefile `rules` target, AGENTS.md/CLAUDE.md if missing, first sync
-#   agent-rules sync     <repo>     copy docs/rules/ into <repo>/docs/rules/
+#   agent-rules install  <repo> [platforms]
+#                                   set a repo up: Makefile `rules` target, AGENTS.md/CLAUDE.md/settings if missing, first sync
+#   agent-rules sync     <repo>     copy the repo's rules (shared + its platforms') into <repo>/docs/rules/
 #   agent-rules check    <repo>     report what `sync` would change (exit 1 if anything)
 #   agent-rules sync-all [root]     sync every repo under root (default ~/Sites) that was installed
 #   agent-rules version             print the rules version (latest v* tag) and commit
@@ -16,6 +17,11 @@
 # and a missing rule fails silently. Each copy carries a header with the
 # agent-rules commit it came from and a hash of its own body, so a local edit
 # is detected instead of being overwritten.
+#
+# A repo gets every shared rule, plus the platform rules (frontend.md,
+# games.md, ...) for the platforms its docs/project/settings.md lists, so a
+# game doesn't carry the marketing-site rules. Changing the Platforms line and
+# syncing again adds the new platforms' rules and removes the old ones.
 #
 # Global rules are different: they're per-machine by definition, so Claude's
 # file @-imports them from this checkout (edits apply immediately). Codex
@@ -65,6 +71,75 @@ recorded_hash() { header_of "$1" | sed -n 's/.*sha256:\([0-9a-f]*\).*/\1/p'; }
 
 rule_files() { find "$RULES_DIR" -maxdepth 1 -name '*.md' -type f | sort; }
 
+# The rules that apply only to some platforms. Every rule not named here is
+# shared and goes to every repo. Keep this in step with Platforms in
+# docs/rules/project-settings.md.
+ALL_PLATFORMS="frontend backend mac ios audio-plugin marketing-site game"
+platform_rules() {
+  case "$1" in
+    frontend) echo "frontend.md design-principles.md" ;;
+    backend) echo "backend.md" ;;
+    mac|ios) echo "native.md design-principles.md" ;;
+    audio-plugin) echo "audio-plugins.md" ;;
+    marketing-site) echo "marketing-sites.md frontend.md" ;;
+    game) echo "games.md" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Split a platform list ("frontend, iOS") into lowercase words.
+split_platforms() { tr ',' ' ' <<< "$1" | tr '[:upper:]' '[:lower:]' | xargs; }
+
+# The platforms listed in a repo's settings, lowercased. Fails when there is
+# no settings file or no Platforms line.
+repo_platforms() {
+  local settings="$1/docs/project/settings.md" line
+  [ -f "$settings" ] || return 1
+  line="$(grep -m1 -i '^[-*] *\*\*platforms:\*\*' "$settings")" || return 1
+  split_platforms "${line#*:\*\*}"
+}
+
+unknown_platforms() {
+  local p
+  for p in $1; do
+    case " $ALL_PLATFORMS " in *" $p "*) ;; *) echo "$p" ;; esac
+  done
+}
+
+# The rule names a repo gets: every shared rule, plus the platform rules for
+# the platforms its settings list. With no Platforms line (or an empty one)
+# there is nothing to choose by, so it gets every rule.
+wanted_rules() {
+  local platforms p specific="" chosen="" name
+  for p in $ALL_PLATFORMS; do specific="$specific $(platform_rules "$p")"; done
+  platforms="$(repo_platforms "$1")" || platforms=""
+  if [ -n "$platforms" ]; then
+    for p in $platforms; do chosen="$chosen $(platform_rules "$p" || true)"; done
+  else
+    chosen="$specific"
+  fi
+  for name in $(rule_files); do
+    name="$(basename "$name")"
+    case " $specific " in
+      *" $name "*) case " $chosen " in *" $name "*) ;; *) continue ;; esac ;;
+    esac
+    echo "$name"
+  done
+}
+
+# Say which platforms a sync or check uses, and warn about unknown ones.
+describe_platforms() {
+  local platforms bad
+  platforms="$(repo_platforms "$1")" || platforms=""
+  if [ -z "$platforms" ]; then
+    note "no Platforms in docs/project/settings.md, so every platform's rules are included"
+    return 0
+  fi
+  note "platforms: $platforms"
+  bad="$(unknown_platforms "$platforms" | xargs)"
+  [ -z "$bad" ] || note "unknown platform(s) ignored: $bad (known: $ALL_PLATFORMS)"
+}
+
 repo_path() {
   local repo="${1:-}"
   [ -n "$repo" ] || die "missing repo path (e.g. REPO=~/Sites/inertia)"
@@ -93,13 +168,20 @@ replace_block() {
 # Walk every upstream rule and every synced file in the repo, calling
 # $action for each difference. Used by both sync and check so they can never
 # disagree about what's out of date.
-#   action <kind> <name> [<target>]   kind: add|update|edited|unmanaged|stale
+#   action <kind> <name> [<target>]   kind: add|update|edited|unmanaged|stale|excluded
+# A rule for a platform the repo doesn't list is "excluded": never added, and
+# removed if an earlier sync (or a different Platforms line) left a copy.
 plan() {
-  local repo="$1" action="$2" dest="$1/docs/rules" src name target want
+  local repo="$1" action="$2" dest="$1/docs/rules" src name target want wanted
+  wanted=" $(wanted_rules "$repo" | xargs) "
   for src in $(rule_files); do
     name="$(basename "$src")"
     target="$dest/$name"
     want="$(body_hash < "$src")"
+    case "$wanted" in
+      *" $name "*) ;;
+      *) is_synced "$target" && "$action" excluded "$name" "$target"; continue ;;
+    esac
     if [ ! -e "$target" ]; then
       "$action" add "$name" "$src"
     elif ! is_synced "$target"; then
@@ -141,6 +223,10 @@ do_sync() {
     unmanaged)
       note "SKIPPED $name: a project file with the same name exists (rename it into docs/project/, then sync again)"; SYNC_PROBLEMS=1 ;;
     stale) rm -f "$path"; note "removed $name (no longer in agent-rules)" ;;
+    excluded)
+      if [ "$(body_of "$path" | body_hash)" != "$(recorded_hash "$path")" ] && [ -z "$SYNC_FORCE" ]; then
+        note "SKIPPED $name: not for this repo's platforms, but edited locally (move the change into agent-rules, or FORCE=1 to remove it)"; SYNC_PROBLEMS=1
+      else rm -f "$path"; note "removed $name (not for this repo's platforms)"; fi ;;
   esac
 }
 
@@ -152,6 +238,7 @@ do_check() {
     edited) note "edited locally  $name" ;;
     unmanaged) note "name clash with a project file  $name" ;;
     stale) note "no longer upstream  $name" ;;
+    excluded) note "not for this repo's platforms  $name" ;;
   esac
   CHECK_FOUND=1
 }
@@ -178,6 +265,7 @@ cmd_sync() {
   SYNC_DEST="$repo/docs/rules"
   mkdir -p "$SYNC_DEST"
   echo "Syncing agent-rules@$(version) into $repo"
+  describe_platforms "$repo"
   plan "$repo" do_sync
   if [ -f "$repo/AGENTS.md" ]; then
     if loader_block "$repo" | replace_block "$repo/AGENTS.md"; then
@@ -194,6 +282,7 @@ cmd_check() {
   repo="$(repo_path "${1:-}")"
   CHECK_FOUND=0
   echo "Checking $repo against agent-rules@$(version)"
+  describe_platforms "$repo"
   plan "$repo" do_check
   if [ "$CHECK_FOUND" = 0 ]; then note "up to date"; else exit 1; fi
 }
@@ -210,9 +299,26 @@ rules-check: ## Show what `make rules` would change (exit 1 if anything)
 	@$(AGENT_RULES)/bin/agent-rules check "$(CURDIR)"
 '
 
+# Set the Platforms line of a repo's settings to $2 (as typed, comma-separated).
+set_platforms() {
+  local settings="$1/docs/project/settings.md" list
+  list="$(tr ',' ' ' <<< "$2" | xargs | sed 's/ /, /g')"
+  if grep -qi '^[-*] *\*\*platforms:\*\*' "$settings"; then
+    LIST="$list" awk 'tolower($0) ~ /^[-*] *\*\*platforms:\*\*/ && !done { print "- **Platforms:** " ENVIRON["LIST"]; done = 1; next } { print }' \
+      "$settings" > "$settings.tmp" && mv "$settings.tmp" "$settings"
+    note "set Platforms to $list in docs/project/settings.md"
+  else
+    note "docs/project/settings.md has no Platforms line; add \`- **Platforms:** $list\` and run \`make rules\`"
+  fi
+}
+
 cmd_install() {
-  local repo
+  local repo platforms="${2:-}" bad
   repo="$(repo_path "${1:-}")"
+  if [ -n "$platforms" ]; then
+    bad="$(unknown_platforms "$(split_platforms "$platforms")" | xargs)"
+    [ -z "$bad" ] || die "unknown platform(s): $bad (known: $ALL_PLATFORMS)"
+  fi
   echo "Installing agent-rules $(version) into $repo"
   mkdir -p "$repo/docs/rules" "$repo/docs/project"
 
@@ -230,8 +336,10 @@ cmd_install() {
   fi
   if [ -f "$TEMPLATES_DIR/settings.md" ] && [ ! -e "$repo/docs/project/settings.md" ]; then
     cp "$TEMPLATES_DIR/settings.md" "$repo/docs/project/settings.md"
-    note "created docs/project/settings.md (set its platforms; see docs/rules/project-settings.md)"
+    if [ -n "$platforms" ]; then note "created docs/project/settings.md"
+    else note "created docs/project/settings.md with placeholder platforms; set them (or pass PLATFORMS=...) and run \`make rules\`"; fi
   fi
+  [ -z "$platforms" ] || set_platforms "$repo" "$platforms"
 
   if [ ! -f "$repo/Makefile" ]; then
     printf '.PHONY: rules rules-check\n%s' "$MAKE_SNIPPET" > "$repo/Makefile"
@@ -383,11 +491,11 @@ cmd_uninstall_global() {
 case "${1:-}" in
   install-global) cmd_install_global ;;
   uninstall-global) cmd_uninstall_global ;;
-  install) cmd_install "${2:-}" ;;
+  install) cmd_install "${2:-}" "${3:-}" ;;
   sync) cmd_sync "${2:-}" ;;
   check) cmd_check "${2:-}" ;;
   sync-all) cmd_sync_all "${2:-}" ;;
   version) version ;;
   release) cmd_release "${2:-}" ;;
-  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

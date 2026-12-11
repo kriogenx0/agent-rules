@@ -6,6 +6,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** Syncing copies only the shared rules plus the rules for the platforms in the repo's `Platforms` setting (e.g. a game no longer gets marketing-sites.md or native.md unless it lists `marketing-site` or `mac`/`iOS`). Changing the line and running `make rules` adds the new platforms' rules and removes the old ones; a repo with no `Platforms` line still gets every rule. `make install-repo` takes `PLATFORMS="..."`, and agents check the `Platforms` line first when agent-rules is added to a repo.
 - **Breaking:** Release models: in `pull-requests`, agents no longer merge when CI passes; they ask the user to release, and releasing is what merges the branch (then bump, tag, deploy).
 - **New:** Release models: in `trunk`, after each change is pushed to main, agents ask the user whether to release it.
 

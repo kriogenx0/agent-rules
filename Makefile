@@ -29,8 +29,8 @@ uninstall: ## Remove the global rules from Claude and Codex (keeps any of your o
 
 ##@ Repos
 
-install-repo: ## Set a repo up: make install-repo REPO=~/Sites/name
-	@$(CLI) install "$(REPO)"
+install-repo: ## Set a repo up: make install-repo REPO=~/Sites/name [PLATFORMS=frontend,backend]
+	@$(CLI) install "$(REPO)" "$(PLATFORMS)"
 
 sync: ## Copy docs/rules/ into a repo: make sync REPO=~/Sites/name
 	@$(CLI) sync "$(REPO)"

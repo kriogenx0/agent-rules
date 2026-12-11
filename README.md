@@ -9,11 +9,32 @@ Author: Alex Vaos
 - **Shared rules** live here in [docs/rules/](docs/rules/). They are project-agnostic: no stack, library, host or command specifics.
 - **Project settings and facts** live in each repo's own `docs/project/`: `settings.md` (platforms, prototyping mode) and facts such as the stack, repo layout, commands, product terms and deployment targets. They never change a rule. If a project needs different behavior, change the shared rule here or add a setting.
 
-Each repo copies `docs/rules/` from here and keeps its own `docs/project/`. Its root `AGENTS.md` loads both, and `CLAUDE.md` just imports `AGENTS.md`.
+Each repo copies the shared rules from `docs/rules/` here, plus the rules for its own platforms only, and keeps its own `docs/project/`. Its root `AGENTS.md` loads both, and `CLAUDE.md` just imports `AGENTS.md`.
+
+## Installing into a repo
+
+```sh
+make install-repo REPO=~/Sites/name PLATFORMS="frontend, backend"   # set a repo up and sync its rules
+make sync REPO=~/Sites/name                                         # later: pull rule updates (or `make rules` inside the repo)
+make sync-all                                                       # update every installed repo under ~/Sites
+```
+
+Which rules a repo gets follows the `Platforms` line in its `docs/project/settings.md`. The shared rules (conventions, backlog, release model and the rest) always sync. These sync only for their platforms:
+
+| Platform | Rules |
+|---|---|
+| `frontend` | frontend.md, design-principles.md |
+| `backend` | backend.md |
+| `mac`, `iOS` | native.md, design-principles.md |
+| `audio-plugin` | audio-plugins.md |
+| `marketing-site` | marketing-sites.md, frontend.md |
+| `game` | games.md |
+
+`PLATFORMS` is optional. Without it, a new repo gets the template's `frontend, backend` placeholder, and the agent corrects it on its first session. To switch a repo's platforms, edit that line (or rerun `install-repo` with `PLATFORMS`) and sync: the new platforms' rules are added and the dropped ones removed (a dropped rule that was edited locally is kept until `FORCE=1`). A repo whose settings have no `Platforms` line gets every rule. The mapping lives in `platform_rules` in [bin/agent-rules](bin/agent-rules); update it when adding a platform.
 
 Every repo also keeps `docs/project/settings.md` (start from [templates/settings.md](templates/settings.md)), which records:
 
-- **Platforms:** which of frontend, backend, mac, iOS, audio-plugin, marketing-site, game the repo is for. Only rules for those platforms apply.
+- **Platforms:** which of frontend, backend, mac, iOS, audio-plugin, marketing-site, game the repo is for. Only rules for those platforms apply, and only they are synced into the repo.
 - **Release model:** `trunk` (default: commits go to main, CI runs on release branches and tags), `pull-requests` (feature branches, CI on pull requests once they're ready for review), or `continuous` (every commit to main is tested, built and deployed; no releases).
 - **Prototyping mode:** `on` means ordinary changes go directly to main; backlog tasks use branches, and completed ones merge to main automatically.
 
