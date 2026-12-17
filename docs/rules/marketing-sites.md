@@ -44,34 +44,47 @@ For public sites whose job is to sell or explain a product, app or company: land
 
 ## SEO
 
-SEO and GEO are strict requirements, not suggestions. Every marketing page meets every item in SEO, GEO and Sitemap below before it ships, with no exceptions for small pages, quick launches or prototyping mode. A page that misses one isn't done.
+SEO and GEO are strict requirements, not suggestions. Every marketing page passes every item in the SEO, GEO and Sitemap checklists below before it ships, with no exceptions for small pages, quick launches or prototyping mode. A page that misses one isn't done. Go through the checklists for each new or changed page and report any item that fails.
 
-- `make test` fails the build when a page breaks a check it can automate: a missing or too-long `<title>` or meta description, a missing canonical URL, `lang` or JSON-LD, anything other than one `<h1>`, a page missing from the sitemap, or a missing `robots.txt` or `llms.txt`. Review the rest (quotable facts, FAQ, consistent names and prices) by hand before calling the page done.
-- Every page has a unique `<title>` (at most 60 characters) and meta description (at most 160 characters), a canonical URL, and one `<h1>` with headings in order below it.
-- Server-side rendering is preferred: every page's content is in the HTML the server sends, so search engines and AI crawlers read it without running scripts. Never render a page's content only in the browser. The `<html>` element sets `lang`, and a site in several languages links them with `hreflang`.
-- URLs are short, readable and lowercase with dashes. A page that moves gets a permanent (301) redirect from its old URL.
-- Pages use semantic HTML (`header`, `nav`, `main`, `section`, `footer`) and describe the product with structured data in JSON-LD: `Organization` and `WebSite`, plus `SoftwareApplication` or `Product` for what's being sold and `FAQPage` for a FAQ.
-- Links between pages are normal `<a href>` links with descriptive text.
-- `robots.txt` exists at the root and points to the sitemap. Preview and staging deployments are `noindex`.
-- There is a real 404 page that returns a 404 status and links back home. Moved pages return 301, never a 200 or a redirect to the home page.
-- Every internal and outbound link resolves: `make test` crawls the built site for broken links.
-- After each deploy, check the production canonical host, `robots.txt` and sitemap, not only the local build.
+Items marked **(auto)** are checked by `make test`, which fails the build when a page breaks one. Check the rest by hand.
+
+### SEO checklist
+
+- [ ] **(auto)** Unique `<title>`, at most 60 characters.
+- [ ] **(auto)** Unique meta description, at most 160 characters.
+- [ ] **(auto)** Canonical URL.
+- [ ] **(auto)** Exactly one `<h1>`, with headings in order below it.
+- [ ] **(auto)** `<html lang>` is set; a site in several languages links them with `hreflang`.
+- [ ] **(auto)** JSON-LD structured data: `Organization` and `WebSite`, plus `SoftwareApplication` or `Product` for what's being sold and `FAQPage` for a FAQ.
+- [ ] Content is in the HTML the server sends (server-side rendered or prerendered), so search engines and AI crawlers read it without running scripts. Never render a page's content only in the browser.
+- [ ] Semantic HTML: `header`, `nav`, `main`, `section`, `footer`.
+- [ ] URLs are short, readable and lowercase with dashes. A page that moves gets a permanent (301) redirect from its old URL.
+- [ ] Links between pages are normal `<a href>` links with descriptive text.
+- [ ] **(auto)** Every internal and outbound link resolves (`make test` crawls the built site).
+- [ ] **(auto)** `robots.txt` exists at the root and points to the sitemap. Preview and staging deployments are `noindex`.
+- [ ] A real 404 page returns a 404 status and links back home. Moved pages return 301, never a 200 or a redirect to the home page.
+- [ ] Open Graph tags, favicon and Apple touch icon are set (see [Open Graph](#open-graph) and [Favicon](#favicon)).
+- [ ] After each deploy, the production canonical host, `robots.txt` and sitemap are checked, not only the local build.
 
 ## GEO (generative engine optimization)
 
 Make the site easy for AI assistants and AI search to read, quote and cite correctly.
 
-- Near the top of the home page, state in plain text what the product is, who it's for, what it costs and how it differs. Write these as short, factual sentences that make sense when quoted alone.
-- Include a FAQ with direct answers to the questions people ask about the product.
-- Keep names, prices and facts the same on every page and in the structured data.
-- Anything important is in text, not only in an image or a video. Videos have a transcript on the page.
-- Keep an `llms.txt` at the root: a short Markdown summary of the site with links to its key pages.
-- Don't block AI crawlers (such as GPTBot, ClaudeBot, PerplexityBot and Google-Extended) in `robots.txt` unless the user asks to.
+### GEO checklist
+
+- [ ] Near the top of the home page, plain text says what the product is, who it's for, what it costs and how it differs, in short factual sentences that make sense when quoted alone.
+- [ ] A FAQ gives direct answers to the questions people ask about the product.
+- [ ] Names, prices and facts are the same on every page and in the structured data.
+- [ ] Anything important is in text, not only in an image or a video. Videos have a transcript on the page.
+- [ ] **(auto)** `llms.txt` at the root: a short Markdown summary of the site with links to its key pages.
+- [ ] AI crawlers (such as GPTBot, ClaudeBot, PerplexityBot and Google-Extended) aren't blocked in `robots.txt` unless the user asks to.
 
 ## Sitemap
 
-- `sitemap.xml` at the root lists every indexable page by its canonical URL, with `lastmod`. It leaves out redirects and `noindex` pages.
-- Generate it in the build from the site's pages, so it never drifts from them. Don't keep it by hand.
+### Sitemap checklist
+
+- [ ] **(auto)** `sitemap.xml` at the root lists every indexable page by its canonical URL, with `lastmod`, and leaves out redirects and `noindex` pages.
+- [ ] It's generated in the build from the site's pages, so it never drifts from them. Never kept by hand.
 
 ## Favicon
 
