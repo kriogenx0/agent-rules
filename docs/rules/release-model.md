@@ -67,7 +67,7 @@ The noisy option: every commit to main is tested, built and deployed, and nobody
   ```
 
 - **Pushing main is a production deploy.** So push main only when the user asks (or with [prototyping mode](prototyping-mode.md) on, which authorizes it), and after each push wait for the deploy to finish and verify it (see [deployment.md](deployment.md)). If it fails, or production shows a problem, fix it with a new commit on main, which deploys again.
-- **No releases.** No release branches, no `v*` tags and no `make release`. A deploy is identified by its commit SHA (tag images and artifacts with it). Don't add a version anywhere. If the project already has one (a `VERSION` file or similar), leave it alone unless the user asks to bump it; then follow [versioning.md](versioning.md).
+- **No releases.** No release branches, no `v*` tags and no `make release`. A deploy is identified by its commit SHA (tag images and artifacts with it). A version is optional; if the project keeps one, it still lives in exactly one place (see [versioning.md](versioning.md)), and agents leave it alone unless the user asks to bump it.
 - **Feature flags for unfinished work.** Since every commit ships, work that isn't ready for users can go out hidden behind a feature flag (trunk-based with feature flags). Use the project's existing flag mechanism; adding a flag service is new infrastructure, so ask first. Remove a flag and its dead branch once the feature is fully on.
 - **Serialized deploys.** Pushes arrive faster than deploys finish, so serialize them (see [deployment.md](deployment.md)): a newer push waits for the running deploy rather than interrupting it.
 

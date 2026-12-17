@@ -1,6 +1,6 @@
 ## Versioning
 
-Applies to projects that version their releases. Projects on the `continuous` [release model](release-model.md) have no versions; a deploy is identified by its commit SHA.
+Applies to every project that has a version. On the `continuous` [release model](release-model.md) a version is optional (a deploy is identified by its commit SHA), but if the project keeps one, it still lives in exactly one place.
 
 - **One place only.** A codebase keeps its version in exactly one place. Never write the same version number into a second file (`package.json`, `Info.plist`, `build.gradle`, `Cargo.toml`, a constant, a README badge) by hand.
 - **Git tags are the recommended place.** Keep the version as semver git tags (`vX.Y.Z`) with no version file, so a GitHub release can be made straight from the tag. Code that needs the version (the UI, a `/version` endpoint, build metadata, an About screen) reads it at build or release time from `git describe --tags`, or from a value the build or CI injects from the tag (e.g. `GITHUB_REF_NAME`), never from a hand-edited copy.
