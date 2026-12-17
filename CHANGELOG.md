@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+## v4.0.0 (2026-12-17)
+
 - **New:** Marketing sites: SEO, GEO and Sitemap rules are strict requirements for every marketing page, with no exceptions (including prototyping mode). `make test` fails on what it can check automatically: title and meta description, canonical URL, `lang`, JSON-LD, a single `<h1>`, sitemap coverage, `robots.txt` and `llms.txt`.
 - **New:** Marketing sites: SEO, GEO and Sitemap rules are written as checklists to go through for each new or changed page, with the items `make test` checks marked **(auto)**.
 - **New:** Every website, app or marketing page, has an SVG favicon with a `favicon.ico` fallback, a 180×180 Apple touch icon, and Open Graph tags (`og:title`, `og:description`, `og:image`, `og:url`, `og:type`, `og:site_name`, `twitter:card`) on every page (frontend.md). Marketing sites keep their extras: a web app manifest and their own `og:image` per key page.
