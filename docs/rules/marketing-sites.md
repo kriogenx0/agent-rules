@@ -44,6 +44,9 @@ For public sites whose job is to sell or explain a product, app or company: land
 
 ## SEO
 
+SEO and GEO are strict requirements, not suggestions. Every marketing page meets every item in SEO, GEO and Sitemap below before it ships, with no exceptions for small pages, quick launches or prototyping mode. A page that misses one isn't done.
+
+- `make test` fails the build when a page breaks a check it can automate: a missing or too-long `<title>` or meta description, a missing canonical URL, `lang` or JSON-LD, anything other than one `<h1>`, a page missing from the sitemap, or a missing `robots.txt` or `llms.txt`. Review the rest (quotable facts, FAQ, consistent names and prices) by hand before calling the page done.
 - Every page has a unique `<title>` (at most 60 characters) and meta description (at most 160 characters), a canonical URL, and one `<h1>` with headings in order below it.
 - Server-side rendering is preferred: every page's content is in the HTML the server sends, so search engines and AI crawlers read it without running scripts. Never render a page's content only in the browser. The `<html>` element sets `lang`, and a site in several languages links them with `hreflang`.
 - URLs are short, readable and lowercase with dashes. A page that moves gets a permanent (301) redirect from its old URL.
