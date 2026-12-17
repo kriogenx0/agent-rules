@@ -49,6 +49,13 @@ Common recurring pieces (buttons, inputs, text fields, selects, dropdowns, check
 #### Views
 Every page is its own view, in a views directory. A view's folder holds every file for it (markup, scripts, styles) and its page-specific components; shared components stay in a shared folder. A view's root element (its outermost, parent-most element) has a lowercase class prefixed `view-` (`view-studies-list`). Only the root needs the prefix; its children can use any class names. The view's stylesheet may override UI component styles. Areas for different roles or "realms" each get their own folder inside the views directory, unless there is only one. A view sets its own page title where it makes sense.
 
+#### Favicon, Apple Touch Icon and Open Graph
+Every website ships these, whether it's an app, a marketing site or a single page. A page isn't done without them.
+- **Favicon:** an SVG favicon that reads on both light and dark browser tabs, plus a 32×32 `favicon.ico` fallback.
+- **Apple touch icon:** a 180×180 PNG `apple-touch-icon` with an opaque background (iOS fills transparency with black), linked from every page.
+- **Open Graph:** every page sets `og:title`, `og:description`, `og:image`, `og:url`, `og:type` and `og:site_name`, plus `twitter:card` set to `summary_large_image`. `og:image` is an absolute URL to a 1200×630 image under 1MB, designed for the share preview rather than a cropped screenshot. Pages behind sign-in can share the site's default tags.
+- Check them before calling the work done: the icon shows in a browser tab, and a share preview shows the title, description and image with nothing cut off.
+
 #### Library Utilities
 Pure helper functions that aren't tied to one data entity live in a shared "util" folder.
 

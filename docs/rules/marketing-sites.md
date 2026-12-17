@@ -72,14 +72,13 @@ Make the site easy for AI assistants and AI search to read, quote and cite corre
 
 ## Favicon
 
-- An SVG favicon that reads on both light and dark browser tabs, plus a 32×32 `favicon.ico` fallback.
-- A 180×180 `apple-touch-icon`, and a web app manifest with 192×192 and 512×512 icons and a `theme-color`.
+- The favicon and Apple touch icon in [frontend.md](frontend.md) are required on every page.
+- Also add a web app manifest with 192×192 and 512×512 icons and a `theme-color`.
 
 ## Open Graph
 
-- Every page sets `og:title`, `og:description`, `og:image`, `og:url`, `og:type` and `og:site_name`, plus `twitter:card` set to `summary_large_image`.
-- `og:image` is an absolute URL to a 1200×630 image under 1MB, designed for the share preview rather than a cropped hero. The home page and each key page get their own.
-- Check the preview before calling a page done: the title, description and image all show and nothing is cut off.
+- The Open Graph and `twitter:card` tags in [frontend.md](frontend.md) are required on every page.
+- The home page and each key page get their own `og:image`, not one shared default.
 
 ## Analytics and privacy
 

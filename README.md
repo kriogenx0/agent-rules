@@ -43,7 +43,7 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [project-settings.md](docs/rules/project-settings.md): the per-repo settings file (platforms, release model, prototyping mode), and the audit-and-fix required when rules are first added to a repo. Read first.
 - [conventions.md](docs/rules/conventions.md): general code, test, and git conventions.
 - [code-requirements.md](docs/rules/code-requirements.md): coding standards (DRY, data files, linting, folder structure, web app architecture).
-- [frontend.md](docs/rules/frontend.md): styles (SCSS), class names, the volta component library, UI components, views, API clients, accessibility.
+- [frontend.md](docs/rules/frontend.md): styles (SCSS), class names, the volta component library, UI components, views, favicon, Apple touch icon and Open Graph on every website, API clients, accessibility.
 - [backend.md](docs/rules/backend.md): health checks, databases, initializers, routes, API.
 - [native.md](docs/rules/native.md): macOS and iOS apps, including their make targets and running CI only on release tags, and only to test, in prototyping mode.
 - [audio-plugins.md](docs/rules/audio-plugins.md): audio plugins: knobs and other controls, parameters, and the realtime audio thread.
