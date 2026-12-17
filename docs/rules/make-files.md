@@ -16,4 +16,4 @@ Some examples are:
 - make help - help for all make commands, grouped by category.
 - make all - alias for `make help`
 - make deploy - If theres a deployment script that isnt in CI, deploy the app directly.
-- make release - Bump the version and tag the release (see [versioning.md](versioning.md)). Only for projects with a `VERSION` file.
+- make release - Tag the next version (`vX.Y.Z`) and push the tag, so a GitHub release can be made from it (see [versioning.md](versioning.md)). Only for projects that version their releases.

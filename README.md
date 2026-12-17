@@ -58,7 +58,7 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [deployment.md](docs/rules/deployment.md): hands off production and the general deployment standard.
 - [make-files.md](docs/rules/make-files.md): standard make targets.
 - [release-model.md](docs/rules/release-model.md): the three release models a repo can pick: trunk-based with release branches and tags (default), pull requests with CI only on ready (non-draft) pull requests, or continuous deployment of every commit to main.
-- [versioning.md](docs/rules/versioning.md): semver in a project's `VERSION` file, bumped only by `make release`.
+- [versioning.md](docs/rules/versioning.md): the version lives in exactly one place, semver git tags (`vX.Y.Z`) by default, never copied into other files by hand; only `make release` bumps it.
 
 ## Versioning
 
