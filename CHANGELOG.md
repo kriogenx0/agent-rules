@@ -6,7 +6,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
-- **New:** App releases (app-releases.md, synced for `mac` and `iOS`): one release pipeline for every macOS app, public or private repo. `make release` tags and creates the GitHub Release; the build is signed, notarized and attached to it (on the Mac in prototyping mode, in CI otherwise), then the website is told. Lists six ways to offer public downloads (public repo, website download proxy, object storage mirror, public releases-only repo, website-hosted file, Mac App Store) with when to use each. Private repos default to a website download proxy that holds a read-only GitHub token and redirects to GitHub's short-lived signed asset URL. Covers release secrets and the steps for making a repo private without breaking downloads.
+- **New:** App releases (app-releases.md, synced for `mac` and `iOS`): one release pipeline for every macOS app, public or private repo. `make release` tags and creates the GitHub Release; the build is signed, notarized and attached to it (on the Mac in prototyping mode, in CI otherwise), then the website is told. Lists six ways to offer public downloads (public repo, object storage mirror, website download proxy, public releases-only repo, website-hosted file, Mac App Store) with when to use each. Private repos default to copying each build and a `latest.json` to object storage, which the website reads. Covers release secrets and the steps for making a repo private without breaking downloads.
 
 ## v4.0.0 (2026-12-17)
 

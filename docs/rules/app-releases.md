@@ -30,26 +30,30 @@ A public repo's release assets download for anyone. A private repo's don't: GitH
 | Option | How it works | Use when | Costs |
 | --- | --- | --- | --- |
 | **1. Public repo** | The website links to the release asset (`/releases/latest/download/<file>` redirects to the newest) | The source can be public | Source is public. Nothing else to run; macOS CI minutes are free |
-| **2. Website download proxy (default for private repos)** | The website's server holds a read-only GitHub token, looks up the latest release, and answers `/download/<app>` with a redirect to GitHub's short-lived signed URL for the asset | The source is private and the website has a server, or can run a small one | One read-only token on the web host; downloads stop if the token expires or is revoked |
-| 3. Object storage mirror | The release job also uploads the file and a `latest.json` (version, file, size, date) to object storage (S3, DigitalOcean Spaces) behind a CDN; the website reads `latest.json` | The website is fully static and can't hold a token, or downloads are heavy enough to want a CDN | Storage credentials in every repo; the file lives in two places |
+| **2. Object storage mirror (default for private repos)** | The release job also uploads the file and a `latest.json` (version, file, size, date) to object storage (S3, DigitalOcean Spaces) behind a CDN; the website reads `latest.json` and links to the file | The source is private | Storage credentials in every repo; every file is stored twice, at a small cost that grows with each version |
+| 3. Website download proxy | The website's server holds a read-only GitHub token, looks up the latest release, and answers `/download/<app>` with a redirect to GitHub's short-lived signed URL for the asset | The user prefers no second copy and the website has a server | One read-only token on the web host; downloads depend on GitHub and the site server, and stop if the token expires |
 | 4. Public releases-only repo | The release job copies each release to a public twin repo with no source | Rarely: only when the user wants GitHub's release page public but the source private | One extra repo per app and a token with write access to it |
 | 5. Website hosts the file | The release job commits the file into the website's repo or uploads it to the web host | One app with its own small website that counts downloads itself | Binaries in git or on the web host; doesn't scale past a few apps |
 | 6. Mac App Store | Upload through App Store Connect (see below) | The app meets App Store rules (sandbox and the rest) | Review; can run alongside one of the options above |
 
+### The object storage mirror
+
+- **Layout.** One folder per app, named for the repo in lowercase: `apps/<repo>/<App>-<version>.dmg` (or `.zip`) beside `apps/<repo>/latest.json`. Old versions stay, so `latest.json` can be rolled back by rewriting it.
+- **`latest.json`.** `{"version", "file", "size", "date"}`, written last, after the file has uploaded, so the website never points at a missing file. Upload it with a short cache time (`Cache-Control: max-age=60`); the versioned files never change and can be cached for good.
+- **Access.** Files and `latest.json` are public-read. The bucket itself isn't listable.
+- **Credentials.** The release job gets the storage key, secret, bucket and region as repo secrets, from the one place the user keeps secrets; never in the repo or a log.
+- **Website.** At build time the website reads each app's `latest.json` (the storage's public or CDN URL is a build setting) and shows the version, size and date with a link to the file. It rebuilds when the release job notifies it. When `latest.json` is missing, the page shows its "notify me" or "unavailable" state instead of a broken link.
+- **Order.** Upload to storage first, then notify the website, so the rebuilt page always finds the new file.
+
 ### The website download proxy
 
-- **Token.** Prefer a GitHub App installation token: the server signs a JWT with the App's private key, exchanges it for an installation token that expires within an hour, and caches it until shortly before then. The App is installed on the app repos with **Contents: read** only. A fine-grained personal access token with Contents: read on just those repos is the fallback; give it an expiry and a reminder to renew it. The token is a server secret (an environment variable on the web host), never part of the built site or a client bundle.
-- **Lookup.** `GET /repos/{owner}/{repo}/releases/latest` with the token, then pick the asset (a `.dmg` first, then `.zip`). Cache the answer for a few minutes so traffic doesn't use up the token's rate limit, and refresh it when the release workflow notifies the site.
-- **Download.** Request `GET /repos/{owner}/{repo}/releases/assets/{id}` with `Accept: application/octet-stream` and without following redirects. GitHub answers 302 with a signed URL that works without a login for a few minutes. Send the visitor that redirect, with `Cache-Control: no-store` so no cache keeps the expiring link. Never stream the file through the server unless the user asks: the redirect costs the server nothing.
-- **Routes.** `/download/<app>` always gives the newest version, and `/download/<app>/<version>` gives a specific one. These stable URLs are what the website, other sites and the app's own update check link to, so nothing changes when a repo goes from public to private.
-- **Pages.** The website shows the version, size and date from the same lookup. When the lookup fails, the page shows its "notify me" or "unavailable" state instead of a broken link, and the server logs the failure without the token.
-- **Tests.** The proxy has request tests with GitHub stubbed out: latest and specific versions, a missing release, a missing asset, an expired token, and a check that the token never appears in a response.
+Only when the user chooses it over the mirror. The server holds a read-only token (a GitHub App installation token, or a fine-grained token with Contents: read), looks up `/repos/{owner}/{repo}/releases/latest`, requests the asset with `Accept: application/octet-stream` without following redirects, and sends the visitor GitHub's 302 to the signed URL with `Cache-Control: no-store`. Routes are `/download/<app>` and `/download/<app>/<version>`, the lookup is cached for a few minutes, and request tests stub GitHub.
 
 ## Making a repo private
 
 A repo that goes private stops serving its release assets to the public at once, so links straight to GitHub break. Before switching:
 
-1. Make sure its downloads go through the website proxy (or another option above) and that every page, other website and in-app update check links to the stable website URL, not to GitHub.
+1. Make sure its builds are copied to object storage (or reach the public another way above), that the current version is already there, and that every page, other website and in-app update check links to the stable website URL, not to GitHub.
 2. Switch the repo to private.
 3. Download through every public link while signed out and confirm each returns the file.
 

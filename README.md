@@ -46,7 +46,7 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [frontend.md](docs/rules/frontend.md): styles (SCSS), class names, the volta component library, UI components, views, favicon, Apple touch icon and Open Graph on every website, API clients, accessibility.
 - [backend.md](docs/rules/backend.md): health checks, databases, initializers, routes, API.
 - [native.md](docs/rules/native.md): macOS and iOS apps, including their make targets and running CI only on release tags, and only to test, in prototyping mode.
-- [app-releases.md](docs/rules/app-releases.md): how macOS apps are released (`make release`, signed and notarized builds attached to GitHub Releases) and the options for public downloads from private repos, with a website download proxy that redirects to GitHub's short-lived links as the default.
+- [app-releases.md](docs/rules/app-releases.md): how macOS apps are released (`make release`, signed and notarized builds attached to GitHub Releases) and the options for public downloads from private repos, with a copy in object storage (DigitalOcean Spaces) as the default.
 - [audio-plugins.md](docs/rules/audio-plugins.md): audio plugins: knobs and other controls, parameters, and the realtime audio thread.
 - [marketing-sites.md](docs/rules/marketing-sites.md): marketing sites: creative design exempt from the design principles, screenshots, video and large imagery, SEO, GEO, sitemap, favicon, Open Graph, performance, calls to action and analytics.
 - [games.md](docs/rules/games.md): games, including lighting and materials for realistic 3D games.
