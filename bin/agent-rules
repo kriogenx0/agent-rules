@@ -79,7 +79,7 @@ platform_rules() {
   case "$1" in
     frontend) echo "frontend.md design-principles.md" ;;
     backend) echo "backend.md" ;;
-    mac|ios) echo "native.md design-principles.md" ;;
+    mac|ios) echo "native.md app-releases.md design-principles.md" ;;
     audio-plugin) echo "audio-plugins.md" ;;
     marketing-site) echo "marketing-sites.md frontend.md" ;;
     game) echo "games.md" ;;
