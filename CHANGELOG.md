@@ -6,7 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
-- **New:** Games: realistic 3D games must follow the [Party Assets realistic 3D guide](https://partyassets.dancepartygames.com/guides/realistic-3d) (games.md), which spells the Realistic 3D rules out as checks, including a scene audit and screenshot review before shipping.
+- **Breaking:** Games: every 3D game strictly follows the Realistic 3D section, stylized or photoreal; low poly is no longer allowed for 3D games, and only 2D games skip it (games.md).
+- **New:** Games: every 3D game must follow the [Party Assets realistic 3D guide](https://partyassets.dancepartygames.com/guides/realistic-3d) (games.md), which spells the Realistic 3D rules out as checks, including a scene audit and screenshot review before shipping.
 - **New:** App releases (app-releases.md, synced for `mac` and `iOS`): one release pipeline for every macOS app, public or private repo. `make release` tags and creates the GitHub Release; the build is signed, notarized and attached to it (on the Mac in prototyping mode, in CI otherwise), then the website is told. Lists six ways to offer public downloads (public repo, object storage mirror, website download proxy, public releases-only repo, website-hosted file, Mac App Store) with when to use each. Private repos default to copying each build and a `latest.json` to object storage, which the website reads. Covers release secrets and the steps for making a repo private without breaking downloads.
 
 ## v4.0.0 (2026-12-17)

@@ -4,8 +4,8 @@ For games and the tools built alongside them. Applies when the project's platfor
 
 ## Art style
 
-- Games that don't aim for a realistic look can be low poly.
-- 3D games that aim for a realistic look follow [Realistic 3D](#realistic-3d).
+- Every 3D game strictly follows [Realistic 3D](#realistic-3d), whether it aims for photorealism or a stylized look. No 3D game is low poly.
+- 2D games skip the Realistic 3D section.
 
 ## 3D collision
 
@@ -36,11 +36,11 @@ Applies to every 3D game, realistic or not.
 
 ## Realistic 3D
 
-Applies only when the game is 3D and aims for a realistic look. Low poly, stylized and 2D games skip this section.
+Applies to every 3D game. Only 2D games skip this section.
 
 The goal is to turn a visibly computer-generated 3D environment into a photorealistic, physically believable representation of reality.
 
-The [Party Assets realistic 3D guide](https://partyassets.dancepartygames.com/guides/realistic-3d) is required reading and required practice for these games. It spells this section out as checks: textures on nearly every surface, what each material must show, real-world sizes, real lighting and shadows, and the scene audit and screenshot review to pass before shipping. Read it before any visual work, from the site or through the Party Assets MCP connector (the resource of the same URI), and follow it alongside the rules below.
+The [Party Assets realistic 3D guide](https://partyassets.dancepartygames.com/guides/realistic-3d) is required reading and required practice for every 3D game. It spells this section out as checks: textures on nearly every surface, what each material must show, real-world sizes, real lighting and shadows, and the scene audit and screenshot review to pass before shipping. Read it before any visual work, from the site or through the Party Assets MCP connector (the resource of the same URI), and follow it alongside the rules below.
 
 ### Lighting and illumination
 

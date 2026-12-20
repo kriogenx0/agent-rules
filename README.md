@@ -49,7 +49,7 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [app-releases.md](docs/rules/app-releases.md): how macOS apps are released (`make release`, signed and notarized builds attached to GitHub Releases) and the options for public downloads from private repos, with a copy in object storage (DigitalOcean Spaces) as the default.
 - [audio-plugins.md](docs/rules/audio-plugins.md): audio plugins: knobs and other controls, parameters, and the realtime audio thread.
 - [marketing-sites.md](docs/rules/marketing-sites.md): marketing sites: creative design exempt from the design principles, screenshots, video and large imagery, SEO, GEO, sitemap, favicon, Open Graph, performance, calls to action and analytics.
-- [games.md](docs/rules/games.md): games, including lighting and materials for realistic 3D games.
+- [games.md](docs/rules/games.md): games, including the realistic 3D rules (lighting, geometry, materials) every 3D game follows.
 - [design-principles.md](docs/rules/design-principles.md): UI and interaction principles every app page must meet (marketing sites are exempt).
 - [documentation.md](docs/rules/documentation.md): where docs live and what they must cover.
 - [backlog.md](docs/rules/backlog.md): how backlog tasks (`docs/backlog/`) are written, picked up, and completed.
