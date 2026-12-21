@@ -6,8 +6,6 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
-## v1.0.0 (2026-12-21)
-
 - **Breaking:** Release models: `trunk` and `pull-requests` deploy by fast-forwarding one long-lived `release` branch to main (`make release`), not by pushing a tag, because cloud sessions can push branches but not tags. Main pushes run no CI in `trunk`; the single `release` run tests, builds, deploys, then creates the `vX.Y.Z` tag and GitHub Release with `GITHUB_TOKEN`. Replaces the per-release `release/X.Y.Z` branches (release-model.md).
 - **New:** Release models: a pros and cons table for `trunk`, `pull-requests` and `continuous` (release-model.md).
 - **Breaking:** Versioning: the version lives in one committed file (the manifest, such as `package.json`, or a `VERSION` file), not only in git tags; `make release` bumps it on main and CI makes the tag from it. Native apps released from the Mac may keep tags only (versioning.md, make-files.md).
