@@ -35,7 +35,7 @@ Which rules a repo gets follows the `Platforms` line in its `docs/project/settin
 Every repo also keeps `docs/project/settings.md` (start from [templates/settings.md](templates/settings.md)), which records:
 
 - **Platforms:** which of frontend, backend, mac, iOS, audio-plugin, marketing-site, game the repo is for. Only rules for those platforms apply, and only they are synced into the repo.
-- **Release model:** `trunk` (default: commits go to main, CI runs on release branches and tags), `pull-requests` (feature branches, CI on pull requests once they're ready for review), or `continuous` (every commit to main is tested, built and deployed; no releases).
+- **Release model:** `trunk` (default: commits go to main, which runs no CI; releasing fast-forwards a `release` branch, whose one run tests, deploys and tags), `pull-requests` (feature branches, CI on pull requests once they're ready for review), or `continuous` (every commit to main is tested, built and deployed; no releases).
 - **Prototyping mode:** `on` means ordinary changes go directly to main; backlog tasks use branches, and completed ones merge to main automatically.
 
 ## Rules
@@ -58,8 +58,8 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [feature-docs.md](docs/rules/feature-docs.md): what goes in a `docs/features/` doc.
 - [deployment.md](docs/rules/deployment.md): hands off production and the general deployment standard.
 - [make-files.md](docs/rules/make-files.md): standard make targets.
-- [release-model.md](docs/rules/release-model.md): the three release models a repo can pick: trunk-based with release branches and tags (default), pull requests with CI only on ready (non-draft) pull requests, or continuous deployment of every commit to main.
-- [versioning.md](docs/rules/versioning.md): the version lives in exactly one place, semver git tags (`vX.Y.Z`) by default, never copied into other files by hand; only `make release` bumps it.
+- [release-model.md](docs/rules/release-model.md): the three release models a repo can pick: trunk-based with a `release` branch that deploys (default), pull requests with CI only on ready (non-draft) pull requests, or continuous deployment of every commit to main, with the pros and cons of each.
+- [versioning.md](docs/rules/versioning.md): the version lives in exactly one file (the project's manifest, such as `package.json`), never only in git tags; the release workflow makes the `vX.Y.Z` tag from it; only `make release` bumps it.
 
 ## Versioning
 
