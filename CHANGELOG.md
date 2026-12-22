@@ -6,6 +6,9 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** Games: when the player spawns, respawns, loads or teleports, no enemy or hazard that can hurt them is within range; enemies never spawn within range of the player or in plain view.
+- **New:** Games: every game has immediate input, feedback for each action, remappable controls, a steady frame rate on a fixed timestep, saves that can't be lost or corrupted, and accessibility options. 3D games, and 2D games aiming for realism, also need realistic behavior to match the visuals: physics with plausible weight and materials, weighted animation with planted feet and smooth blends, a camera that behaves like a real one, positioned and varied audio, characters with believable motives and navigation, and a world with consistent scale, weather and lasting changes.
+
 ## v4.0.0 (2026-12-22)
 
 - **New:** This repo releases the way its own trunk model says: `make release` stamps this changelog, commits to main and fast-forwards the `release` branch, and a GitHub Actions workflow on `release` tests it, tags `vX.Y.Z` and creates the GitHub Release. Releases no longer need a Mac or a tag push.
