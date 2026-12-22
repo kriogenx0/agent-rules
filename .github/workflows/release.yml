@@ -1,0 +1,44 @@
+# Releases agent-rules. `make release` stamps CHANGELOG.md on main and
+# fast-forwards the `release` branch to it; this run tests that commit, then
+# tags it with the newest CHANGELOG.md version and creates the GitHub Release.
+# Nothing is tagged unless the tests pass. Main runs no CI (trunk model).
+name: Release
+
+on:
+  push:
+    branches: [release]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Test
+        run: make test
+
+      - name: Tag
+        if: github.ref == 'refs/heads/release'
+        id: tag
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tag="$(bin/agent-rules ci-tag "$RUNNER_TEMP/notes.md")"
+          git push origin "refs/tags/$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: GitHub Release
+        if: github.ref == 'refs/heads/release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ steps.tag.outputs.tag }}" --title "${{ steps.tag.outputs.tag }}" --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

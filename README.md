@@ -63,7 +63,7 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 
 ## Versioning
 
-The rules use semantic versioning: each release is a git tag (`v1.4.0`), and [CHANGELOG.md](CHANGELOG.md) says what changed in it. There is no `VERSION` file. Each synced file's header records the version and commit it came from (`agent-rules@1.4.0 (abc1234)`, or `1.4.0+2` when synced from two commits past the tag), and installing into a repo shows it. `make version` prints the current one. A repo can see which release it has from those headers, and what changed since from the changelog.
+The rules use semantic versioning. [CHANGELOG.md](CHANGELOG.md) is the one version file: its newest `## vX.Y.Z` heading is the current version, and it says what changed in each release. Each release also gets a git tag (`v1.4.0`) and a GitHub Release, made by the release workflow. There is no `VERSION` file. Each synced file's header records the version and commit it came from (`agent-rules@1.4.0 (abc1234)`, or `1.4.0+2` when synced from two commits past the tag), and installing into a repo shows it. `make version` prints the current one. A repo can see which release it has from those headers, and what changed since from the changelog.
 
 Which part to bump:
 
@@ -75,7 +75,7 @@ When in doubt between two, pick the larger. The author can always make the call.
 
 Every commit that changes these shared rules adds a line under **Unreleased** in CHANGELOG.md in the same commit, starting it with **Breaking:** for a major change or **New:** for a minor one (wording fixes stay unmarked), and must receive a version bump: after committing, run `make release` before considering the change finished. This requirement is specific to this repository.
 
-`make release` is the only way to make a version, and it picks the bump automatically from those marks: any Breaking entry makes a major release, else any New entry a minor one, else a patch. `BUMP=patch|minor|major` overrides it. It runs the tests, renames the Unreleased section to the new version and date, commits that as `Release vX.Y.Z`, tags the commit with the release notes, and pushes the commit and the tag. It refuses uncommitted changes, an empty Unreleased section, and a commit that is already released. Then run `make sync-all` to send the release to every repo. If the session can't push the tag (a cloud session gets 403 or is blocked), run `make release` and `make sync-all` on the available Mac instead, as [versioning.md](docs/rules/versioning.md) says.
+`make release` is the only way to make a version, and it picks the bump automatically from those marks: any Breaking entry makes a major release, else any New entry a minor one, else a patch. `BUMP=patch|minor|major` overrides it. It runs the tests, renames the Unreleased section to the new version and date, commits that to main as `Release vX.Y.Z`, pushes main and fast-forwards the `release` branch to it. Pushing `release` runs [the release workflow](.github/workflows/release.yml), which tests that commit again, tags it `vX.Y.Z` with the release notes and creates the GitHub Release, using its own `GITHUB_TOKEN`. Nothing pushes a tag by hand, so this works from cloud sessions too. `make release` refuses uncommitted changes, an empty Unreleased section, running on `release`, and a version whose tag already exists. Once the workflow has tagged the release, run `make sync-all` on the Mac to send it to every repo.
 
 ## Sources
 

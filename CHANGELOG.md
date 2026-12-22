@@ -1,6 +1,6 @@
 # Changelog
 
-What changed in each release of the shared rules, newest first. Versions are git tags (`v1.2.0`) made by `make release`; see [Versioning](README.md#versioning) for when to bump which part.
+What changed in each release of the shared rules, newest first. Versions are stamped here by `make release`, and the release workflow tags each one (`v1.2.0`) and creates its GitHub Release; see [Versioning](README.md#versioning) for when to bump which part.
 
 Add a line under **Unreleased** in the same commit as the change. Start it with **Breaking:** when it changes behavior agents rely on, or **New:** for a new rule or requirement; leave wording fixes unmarked. `make release` reads those marks to pick the version: any Breaking line makes a major release, else any New line a minor one, else a patch. It refuses to run while Unreleased is empty, then renames it to the new version and date.
 
@@ -8,6 +8,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## v4.0.0 (2026-12-22)
 
+- **New:** This repo releases the way its own trunk model says: `make release` stamps this changelog, commits to main and fast-forwards the `release` branch, and a GitHub Actions workflow on `release` tests it, tags `vX.Y.Z` and creates the GitHub Release. Releases no longer need a Mac or a tag push.
 - **Breaking:** Release models: `trunk` and `pull-requests` deploy by fast-forwarding one long-lived `release` branch to main (`make release`), not by pushing a tag, because cloud sessions can push branches but not tags. Main pushes run no CI in `trunk`; the single `release` run tests, builds, deploys, then creates the `vX.Y.Z` tag and GitHub Release with `GITHUB_TOKEN`. Replaces the per-release `release/X.Y.Z` branches (release-model.md).
 - **New:** Release models: a pros and cons table for `trunk`, `pull-requests` and `continuous` (release-model.md).
 - **Breaking:** Versioning: the version lives in one committed file (the manifest, such as `package.json`, or a `VERSION` file), not only in git tags; `make release` bumps it on main and CI makes the tag from it. Native apps released from the Mac may keep tags only (versioning.md, make-files.md).

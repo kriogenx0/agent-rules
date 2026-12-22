@@ -10,7 +10,8 @@
 #   agent-rules check    <repo>     report what `sync` would change (exit 1 if anything)
 #   agent-rules sync-all [root]     sync every repo under root (default ~/Sites) that was installed
 #   agent-rules version             print the rules version (latest v* tag) and commit
-#   agent-rules release [part]      stamp CHANGELOG.md, tag the next version and push (part read from the changelog unless given)
+#   agent-rules release [part]      stamp CHANGELOG.md, commit it and fast-forward the release branch (part read from the changelog unless given)
+#   agent-rules ci-tag [notes-file] (release workflow) tag HEAD with the newest CHANGELOG.md version
 #
 # Repos get committed copies, not symlinks: agents working from a fresh clone
 # (cloud sessions, CI, backlog-mode runs) never see anything outside the repo,
@@ -394,21 +395,33 @@ stamp_changelog() {
   ' "$CHANGELOG" > "$CHANGELOG.tmp" && mv "$CHANGELOG.tmp" "$CHANGELOG"
 }
 
+# The newest released version in CHANGELOG.md (its first "## vX.Y.Z" heading),
+# or 0.0.0 when there is none. CHANGELOG.md is this repo's one version file.
+changelog_version() {
+  awk '/^## v[0-9]+\.[0-9]+\.[0-9]+ / { sub(/^## v/, ""); print $1; found = 1; exit } END { if (!found) print "0.0.0" }' "$CHANGELOG"
+}
+
+# The entries under one version's heading in CHANGELOG.md.
+version_notes() {
+  awk -v h="## v$1 " '/^## / { on = (index($0, h) == 1); next } on && NF' "$CHANGELOG"
+}
+
 # Pick the bump from the Unreleased entries (or take patch, minor or major
-# as given), commit the stamped CHANGELOG.md as "Release v<version>", tag that commit
-# (annotated, with the release notes as the message) and push the branch and
-# tag when there's a remote. Refuses uncommitted changes, an empty Unreleased
-# section, or a commit that is already released, so a release is always
-# exactly a committed tree. `make release` runs the tests first.
+# as given), commit the stamped CHANGELOG.md as "Release v<version>", and move
+# the `release` branch to that commit. With a remote, push main and
+# fast-forward origin's `release`; the release workflow then tests, tags and
+# creates the GitHub Release (see ci-tag). No tag is pushed from here, so this
+# works from cloud sessions that can push branches but not tags. Refuses
+# uncommitted changes, an empty Unreleased section, or a version whose tag
+# already exists. `make release` runs the tests first.
 cmd_release() {
-  local part="${1:-}" tag cur major minor patch next notes
+  local part="${1:-}" cur major minor patch next notes branch
   [ -f "$CHANGELOG" ] || die "CHANGELOG.md is missing"
   notes="$(unreleased_notes)"
   [ -n "$notes" ] || die "add what changed under \"## Unreleased\" in CHANGELOG.md first"
   [ -n "$part" ] || part="$(auto_bump "$notes")"
-  tag="$(latest_tag)" || tag="v0.0.0"
-  cur="${tag#v}"
-  [[ "$cur" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || die "latest tag is not semver: $tag"
+  cur="$(changelog_version)"
+  [[ "$cur" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || die "latest CHANGELOG.md version is not semver: $cur"
   major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
   case "$part" in
     patch) next="$major.$minor.$((patch + 1))" ;;
@@ -417,18 +430,38 @@ cmd_release() {
     *) die "release takes patch, minor or major, not: $part" ;;
   esac
   [ -z "$(git -C "$ROOT" status --porcelain)" ] || die "commit or stash your changes first; a release is a committed tree"
-  [ "$(semver)" = "$cur" ] && [ "$tag" != v0.0.0 ] && die "HEAD is already released as $tag"
   git -C "$ROOT" rev-parse -q --verify "refs/tags/v$next" >/dev/null && die "tag v$next already exists"
+  if git -C "$ROOT" remote get-url origin >/dev/null 2>&1 &&
+     [ -n "$(git -C "$ROOT" ls-remote --tags origin "refs/tags/v$next" 2>/dev/null)" ]; then
+    die "tag v$next already exists on origin"
+  fi
+  branch="$(git -C "$ROOT" symbolic-ref --short HEAD 2>/dev/null)" || die "check out main first"
+  [ "$branch" != release ] || die "check out main first; release is only ever fast-forwarded to it"
   stamp_changelog "$next"
   git -C "$ROOT" add CHANGELOG.md
   git -C "$ROOT" commit -q -m "Release v$next"
-  git -C "$ROOT" tag -a "v$next" -m "agent-rules v$next" -m "$notes"
+  git -C "$ROOT" branch -f release HEAD
   echo "Released agent-rules v$next ($cur -> $next, $part)"
   if git -C "$ROOT" remote get-url origin >/dev/null 2>&1; then
-    git -C "$ROOT" push -q origin HEAD "v$next"
-    note "pushed the release commit and tag v$next to origin"
+    git -C "$ROOT" push -q origin "HEAD:$branch"
+    git -C "$ROOT" push -q origin HEAD:release
+    note "pushed $branch and fast-forwarded release; the release workflow tags v$next and creates the GitHub Release"
   fi
-  note "run \`make sync-all\` to send it to every repo"
+  note "once it's tagged, run \`make sync-all\` on the Mac to send it to every repo"
+}
+
+# For the release workflow: tag HEAD with the newest CHANGELOG.md version
+# (annotated, with that version's notes), and write the notes to the file
+# given, for the GitHub Release. Refuses if that tag already exists.
+cmd_ci_tag() {
+  local out="${1:-}" v notes
+  v="$(changelog_version)"
+  [ "$v" != 0.0.0 ] || die "CHANGELOG.md has no released version"
+  git -C "$ROOT" rev-parse -q --verify "refs/tags/v$v" >/dev/null && die "tag v$v already exists; run make release to bump the version first"
+  notes="$(version_notes "$v")"
+  git -C "$ROOT" tag -a "v$v" -m "agent-rules v$v" -m "$notes"
+  [ -z "$out" ] || printf '%s\n' "$notes" > "$out"
+  echo "v$v"
 }
 
 # ── This Mac ─────────────────────────────────────────────────────────────────
@@ -497,5 +530,6 @@ case "${1:-}" in
   sync-all) cmd_sync_all "${2:-}" ;;
   version) version ;;
   release) cmd_release "${2:-}" ;;
-  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  ci-tag) cmd_ci_tag "${2:-}" ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

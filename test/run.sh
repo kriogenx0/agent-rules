@@ -143,29 +143,41 @@ expect "sync-all updates installed repos" grep -q "second upstream line" "$R/doc
 
 # ── releases ──
 tagged() { git -C "$AR" rev-parse -q --verify "refs/tags/$1" >/dev/null 2>&1; }
+# Released: the changelog has the version and `release` points at HEAD.
+released() { grep -q "^## $1 (" "$AR/CHANGELOG.md" && [ "$(git -C "$AR" rev-parse release 2>/dev/null)" = "$(git -C "$AR" rev-parse HEAD)" ]; }
 unreleased() { awk -v l="$1" '$0 == "## Unreleased" { print; print ""; print l; next } { print }' "$AR/CHANGELOG.md" > "$WORK/cl" && mv "$WORK/cl" "$AR/CHANGELOG.md"; }
 expect_not "release refuses an empty Unreleased section" "$CLI" release
-expect_not "a refused release makes no tag" tagged v1.0.1
+expect_not "a refused release moves no release branch" git -C "$AR" rev-parse -q --verify refs/heads/release
 unreleased "- A fix."
 echo "- uncommitted" >> "$AR/docs/rules/conventions.md"
 expect_not "release refuses a dirty tree" "$CLI" release
 git -C "$AR" checkout -q -- docs/rules/conventions.md
 git -C "$AR" commit -qam "fix"
 expect "release succeeds on a clean tree" "$CLI" release
-expect "patch release tags HEAD" tagged v1.0.1
-[ "$(git -C "$AR" rev-parse v1.0.1^{commit})" = "$(git -C "$AR" rev-parse HEAD)" ] && ok || bad "the tag is on HEAD"
+expect "patch release moves release to HEAD" released v1.0.1
+expect_not "release itself makes no tag" tagged v1.0.1
 [ "$(git -C "$AR" log -1 --format=%s)" = "Release v1.0.1" ] && ok || bad "release commits the stamped changelog"
 expect "changelog gets the version heading" grep -q "^## v1.0.1 ([0-9-]*)$" "$AR/CHANGELOG.md"
 [ "$(sed -n '/^## Unreleased$/,/^## v1.0.1/p' "$AR/CHANGELOG.md" | grep -c '^- ')" = 0 ] && ok || bad "Unreleased is empty again"
 expect "the entry moves under the version" sh -c "sed -n '/^## v1.0.1/,/^## v1.0.0/p' '$AR/CHANGELOG.md' | grep -qx -- '- A fix.'"
+[ "$("$CLI" ci-tag "$WORK/notes")" = v1.0.1 ] && ok || bad "ci-tag tags the newest changelog version"
+[ "$(git -C "$AR" rev-parse v1.0.1^{commit})" = "$(git -C "$AR" rev-parse HEAD)" ] && ok || bad "ci-tag tags HEAD"
 expect "the tag message carries the notes" sh -c "git -C '$AR' tag -l --format='%(contents)' v1.0.1 | grep -qx -- '- A fix.'"
+[ "$(cat "$WORK/notes")" = "- A fix." ] && ok || bad "ci-tag writes only that version's notes"
+expect_not "ci-tag refuses a version that is already tagged" "$CLI" ci-tag
 expect_not "release refuses an already-released commit" "$CLI" release
+MAIN="$(git -C "$AR" symbolic-ref --short HEAD)"
+git -C "$AR" checkout -q release
+unreleased "- On release."; git -C "$AR" commit -qam on-release
+expect_not "release refuses to run on the release branch" "$CLI" release
+git -C "$AR" checkout -q "$MAIN" && git -C "$AR" branch -q -f release HEAD
 echo "- third upstream line" >> "$AR/docs/rules/conventions.md"
 unreleased "- **New:** A new rule."
 git -C "$AR" commit -qam change3
 expect_not "release rejects an unknown part" "$CLI" release huge
 expect "a New entry makes a minor release" "$CLI" release
-expect "minor release resets the patch" tagged v1.1.0
+expect "minor release resets the patch" released v1.1.0
+"$CLI" ci-tag >/dev/null 2>&1
 expect "version shows the latest tag" sh -c "'$CLI' version | grep -q '^1.1.0 ('"
 echo "- fourth upstream line" >> "$AR/docs/rules/conventions.md"
 git -C "$AR" commit -qam change4
@@ -174,11 +186,11 @@ unreleased "- **New:** Another rule."
 unreleased "- **Breaking:** A changed rule."
 git -C "$AR" commit -qam change5
 expect "a Breaking entry makes a major release" "$CLI" release
-expect "major release resets minor and patch" tagged v2.0.0
+expect "major release resets minor and patch" released v2.0.0
 unreleased "- **Breaking:** Not really."
 git -C "$AR" commit -qam change6
 expect "an explicit part overrides the changelog" "$CLI" release patch
-expect "explicit patch release" tagged v2.0.1
+expect "explicit patch release" released v2.0.1
 
 # ── global install ──
 mkdir -p "$CLAUDE_HOME"; printf 'My own note.\n' > "$CLAUDE_HOME/CLAUDE.md"
