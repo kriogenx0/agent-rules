@@ -4,7 +4,7 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: all help install uninstall install-repo sync check sync-all test version release
+.PHONY: all help install uninstall install-repo sync check sync-all game-rules test version release
 
 CLI := $(CURDIR)/bin/agent-rules
 
@@ -40,6 +40,9 @@ check: ## Show what a sync would change: make check REPO=~/Sites/name
 
 sync-all: ## Sync every installed repo under ~/Sites (ROOT=dir to change)
 	@$(CLI) sync-all "$(ROOT)"
+
+game-rules: ## Vendor a game-rules release into vendor/game-rules/ (VERSION=vX.Y.Z, default latest)
+	@$(CLI) update-game-rules "$(VERSION)"
 
 ##@ Releases
 

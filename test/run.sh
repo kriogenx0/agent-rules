@@ -11,7 +11,7 @@ trap 'rm -rf "$WORK"' EXIT
 
 AR="$WORK/agent-rules"
 mkdir -p "$AR"
-cp -R "$SRC/bin" "$SRC/docs" "$SRC/global" "$SRC/templates" "$AR/"
+cp -R "$SRC/bin" "$SRC/docs" "$SRC/global" "$SRC/templates" "$SRC/vendor" "$AR/"
 printf '# Changelog\n\n## Unreleased\n\n## v1.0.0 (2026-01-01)\n\n- First.\n' > "$AR/CHANGELOG.md"
 git -C "$AR" init -q && git -C "$AR" add -A && git -C "$AR" -c user.name=t -c user.email=t@t commit -qm init
 git -C "$AR" -c user.name=t -c user.email=t@t tag -a v1.0.0 -m v1.0.0
@@ -25,7 +25,7 @@ bad() { FAIL=$((FAIL + 1)); echo "FAIL: $*"; }
 expect() { local desc="$1"; shift; if "$@" >/dev/null 2>&1; then ok; else bad "$desc"; fi; }
 expect_not() { local desc="$1"; shift; if "$@" >/dev/null 2>&1; then bad "$desc"; else ok; fi; }
 count() { grep -cF -- "$1" "$2" 2>/dev/null || echo 0; }
-nrules() { ls "$AR"/docs/rules/*.md | wc -l | tr -d ' '; }
+nrules() { ls "$AR"/docs/rules/*.md "$AR"/vendor/game-rules/rules/*.md | wc -l | tr -d ' '; }
 
 # ── install into a fresh repo ──
 R="$WORK/repo"; mkdir -p "$R"
@@ -87,6 +87,11 @@ expect_not "a rejected install writes nothing" test -e "$G/AGENTS.md"
 expect "install takes platforms" "$CLI" install "$G" "game, iOS"
 expect "install records the platforms" grep -qx -- "- \*\*Platforms:\*\* game, iOS" "$G/docs/project/settings.md"
 expect "the platform's rules are synced" test -f "$G/docs/rules/games.md"
+expect "every vendored game rule is synced" test -f "$G/docs/rules/game-play.md"
+expect "vendored game rules are loaded" grep -qx "@docs/rules/game-spawning.md" "$G/AGENTS.md"
+expect "game rules' header names game-rules and its version" grep -qF "from game-rules@$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$AR/vendor/game-rules/index.json") via agent-rules@" "$G/docs/rules/game-play.md"
+expect "game rules' header says where to edit them" grep -qF "github.com/kriogenx0/game-rules" "$G/docs/rules/game-play.md"
+expect "game rule body matches the vendored copy" diff <(tail -n +2 "$G/docs/rules/game-play.md") "$AR/vendor/game-rules/rules/game-play.md"
 expect "platforms match case-insensitively" test -f "$G/docs/rules/native.md"
 expect "shared rules are synced" test -f "$G/docs/rules/conventions.md"
 expect_not "other platforms' rules are not synced" test -e "$G/docs/rules/marketing-sites.md"
@@ -117,6 +122,18 @@ A="$WORK/all-platforms"; mkdir -p "$A"
 N="$WORK/no-platforms"; mkdir -p "$N/docs/project"; printf '## Project Settings\n' > "$N/docs/project/settings.md"
 "$CLI" install "$N" >/dev/null 2>&1
 [ "$(ls "$N"/docs/rules/*.md | wc -l | tr -d ' ')" = "$(nrules)" ] && ok || bad "a repo with no Platforms line gets every rule"
+
+# ── game rules come from vendor/game-rules ──
+M="$WORK/migrate"; mkdir -p "$M"
+"$CLI" install "$M" "game" >/dev/null 2>&1
+printf '<!-- agent-rules:synced from agent-rules@0.9.0 sha256:%s. -->\n# Old games\n' "$(printf '# Old games\n' | shasum -a 256 | cut -c1-12)" > "$M/docs/rules/games.md"
+"$CLI" sync "$M" >/dev/null 2>&1
+expect "an old synced games.md is replaced by game-rules' games.md" diff <(tail -n +2 "$M/docs/rules/games.md") "$AR/vendor/game-rules/rules/games.md"
+printf '# Clash\n' > "$AR/docs/rules/game-play.md"
+expect_not "sync refuses a rule name in both agent-rules and game-rules" "$CLI" sync "$M"
+expect "a refused sync keeps the game rules" test -f "$M/docs/rules/game-play.md"
+rm "$AR/docs/rules/game-play.md"
+expect_not "update-game-rules rejects a malformed version" "$CLI" update-game-rules 1.0
 
 # ── a project file is never touched, even with a clashing name ──
 P="$WORK/project-repo"; mkdir -p "$P/docs/rules"

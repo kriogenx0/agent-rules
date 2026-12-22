@@ -6,6 +6,9 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** Game rules moved to the public [game-rules](https://github.com/kriogenx0/game-rules) repo so any game can use them, and now include play and feel, safe spawning and realistic behavior. Repos with the `game` platform get them on the next `make rules`: games.md (which rules apply, art style), game-play.md, game-spawning.md, game-collision.md, game-realistic-3d.md and game-realistic-behavior.md. agent-rules vendors a game-rules release in `vendor/game-rules/`; `make game-rules` updates it.
+- **Breaking:** Games: the Realistic 3D rules no longer point to the Party Assets realistic 3D guide, whose low poly exemption contradicts the no low poly rule.
+
 ## v4.0.0 (2026-12-22)
 
 - **New:** This repo releases the way its own trunk model says: `make release` stamps this changelog, commits to main and fast-forwards the `release` branch, and a GitHub Actions workflow on `release` tests it, tags `vX.Y.Z` and creates the GitHub Release. Releases no longer need a Mac or a tag push.

@@ -28,9 +28,13 @@ Which rules a repo gets follows the `Platforms` line in its `docs/project/settin
 | `mac`, `iOS` | native.md, app-releases.md, design-principles.md |
 | `audio-plugin` | audio-plugins.md |
 | `marketing-site` | marketing-sites.md, frontend.md |
-| `game` | games.md |
+| `game` | the [game-rules](https://github.com/kriogenx0/game-rules) files: games.md, game-play.md, game-spawning.md, game-collision.md, game-realistic-3d.md, game-realistic-behavior.md |
 
 `PLATFORMS` is optional. Without it, a new repo gets the template's `frontend, backend` placeholder, and the agent corrects it on its first session. To switch a repo's platforms, edit that line (or rerun `install-repo` with `PLATFORMS`) and sync: the new platforms' rules are added and the dropped ones removed (a dropped rule that was edited locally is kept until `FORCE=1`). A repo whose settings have no `Platforms` line gets every rule. The mapping lives in `platform_rules` in [bin/agent-rules](bin/agent-rules); update it when adding a platform.
+
+### Game rules
+
+The `game` platform's rules live in the public [game-rules](https://github.com/kriogenx0/game-rules) repo, so any game can use them, and agent-rules carries a copy of one of its releases in [vendor/game-rules/](vendor/game-rules/). Syncing a game copies them into its `docs/rules/` like any other rule, with a header naming the game-rules version, so syncing never needs the network. Change them in game-rules, release it there, then run `make game-rules` here (`VERSION=v1.2.0` to pick one; the default is the latest release), add a CHANGELOG.md line, commit and release as usual. A rule name can't exist in both places; sync refuses until one is renamed.
 
 Every repo also keeps `docs/project/settings.md` (start from [templates/settings.md](templates/settings.md)), which records:
 
@@ -49,7 +53,6 @@ Every repo also keeps `docs/project/settings.md` (start from [templates/settings
 - [app-releases.md](docs/rules/app-releases.md): how macOS apps are released (`make release`, signed and notarized builds attached to GitHub Releases) and the options for public downloads from private repos, with a copy in object storage (DigitalOcean Spaces) as the default.
 - [audio-plugins.md](docs/rules/audio-plugins.md): audio plugins: knobs and other controls, parameters, and the realtime audio thread.
 - [marketing-sites.md](docs/rules/marketing-sites.md): marketing sites: creative design exempt from the design principles, screenshots, video and large imagery, SEO, GEO, sitemap, favicon, Open Graph, performance, calls to action and analytics.
-- [games.md](docs/rules/games.md): games, including the realistic 3D rules (lighting, geometry, materials) every 3D game follows.
 - [design-principles.md](docs/rules/design-principles.md): UI and interaction principles every app page must meet (marketing sites are exempt).
 - [documentation.md](docs/rules/documentation.md): where docs live and what they must cover.
 - [backlog.md](docs/rules/backlog.md): how backlog tasks (`docs/backlog/`) are written, picked up, and completed.

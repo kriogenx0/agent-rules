@@ -1,0 +1,49 @@
+{
+  "name": "game-rules",
+  "version": "1.0.0",
+  "repository": "https://github.com/kriogenx0/game-rules",
+  "rules": [
+    {
+      "slug": "games",
+      "title": "Games",
+      "description": "Start here: which game rules apply to 2D and 3D games, and the art style every game holds to.",
+      "path": "rules/games.md",
+      "applies": ["2d", "2d-realistic", "3d"]
+    },
+    {
+      "slug": "game-play",
+      "title": "Play and feel",
+      "description": "Immediate input, feedback for every action, remappable controls, steady frame rate on a fixed timestep, safe saves, pause, settings and accessibility.",
+      "path": "rules/game-play.md",
+      "applies": ["2d", "2d-realistic", "3d"]
+    },
+    {
+      "slug": "game-spawning",
+      "title": "Safe spawning",
+      "description": "Nothing that can hurt the player is in range when they spawn, respawn, load or teleport, and enemies never spawn in range or in plain view.",
+      "path": "rules/game-spawning.md",
+      "applies": ["2d", "2d-realistic", "3d"]
+    },
+    {
+      "slug": "game-collision",
+      "title": "3D collision",
+      "description": "No clipping, no invisible barriers and nothing passing through solid objects unless the design intends it.",
+      "path": "rules/game-collision.md",
+      "applies": ["3d"]
+    },
+    {
+      "slug": "game-realistic-3d",
+      "title": "Realistic 3D",
+      "description": "Physically based lighting, refined geometry, detailed materials at real-world scale with no visible tiling, subtle imperfections and a continuous environment.",
+      "path": "rules/game-realistic-3d.md",
+      "applies": ["3d"]
+    },
+    {
+      "slug": "game-realistic-behavior",
+      "title": "Realistic behavior",
+      "description": "Physics, animation, camera, audio, characters and the world move, sound and behave the way the visuals look.",
+      "path": "rules/game-realistic-behavior.md",
+      "applies": ["2d-realistic", "3d"]
+    }
+  ]
+}
