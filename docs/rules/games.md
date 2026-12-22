@@ -2,15 +2,11 @@
 
 For games and the tools built alongside them. Applies when the project's platforms include `game`. List it alongside the platform the game runs on, such as `frontend`, `mac` or `iOS`.
 
-## Aesthetic
+## Art style
 
-Games have different aesthetics, and the rules follow the one each game chooses.
-
-- Each game records its aesthetic as an `Aesthetic` line in `docs/project/settings.md`, such as realistic, stylized, low poly, cel-shaded, pixel art, hand-drawn or voxel. If it isn't recorded, ask the user before making art, lighting or animation decisions.
-- Every part of the game holds to that aesthetic: models, textures, lighting, UI, effects, animation and sound all look and feel like they belong to the same world. Mixing styles is a deliberate choice, never an accident.
-- Within any aesthetic, keep things believable on its own terms: consistent scale and proportions, motion with weight and timing that suit the style, and feedback for every action. A cartoon jump can squash and stretch, but it still lands where the player expects.
-- Games that don't aim for a realistic look can be low poly, flat-shaded or otherwise simplified, and skip the realism sections.
-- Realistic 3D games follow [Realistic 3D](#realistic-3d), and every realistic game, 2D or 3D, follows [Realistic behavior](#realistic-behavior).
+- Every 3D game strictly follows [Realistic 3D](#realistic-3d), whether it aims for photorealism or a stylized look. No 3D game is low poly.
+- 2D games skip the Realistic 3D section.
+- Every part of the game holds to one consistent look: models, textures, lighting, UI, effects, animation and sound all belong to the same world.
 
 ## Play and feel
 
@@ -25,6 +21,16 @@ Applies to every game.
 - Pausing stops everything that can hurt the player. Settings for graphics, audio, controls, subtitles and accessibility are reachable from the pause menu.
 - Accessibility: subtitles with speaker names, adjustable text size, colorblind-safe cues (never color alone), options to reduce camera shake, flashing and motion blur, and difficulty or assist options where the game has challenge.
 - The player always knows what to do next and why they failed. Teach mechanics by play rather than walls of text.
+
+## Safe spawning
+
+Applies to every game, 2D or 3D.
+
+- When the player spawns, respawns, loads a save or arrives through a teleport or level transition, no enemy or hazard that can hurt them is within range: not within its attack, weapon or detection range, and not able to reach them before they can see it and react.
+- That covers ranged attackers with a line of sight, enemies that can close the gap in a few seconds, and environmental hazards such as fire, falls, traps and damaging terrain.
+- Pick or move the spawn point so it is safe. If no safe spot exists, hold enemies back, keep them unaware, or give the player a short period of protection that is shown clearly and ends once they act.
+- Enemies never spawn within range of the player either, and never in plain view.
+- Tests check spawn and respawn points against enemy and hazard ranges, including after enemies have moved during play.
 
 ## 3D collision
 
@@ -55,9 +61,11 @@ Applies to every 3D game, realistic or not.
 
 ## Realistic 3D
 
-Applies only when the game is 3D and aims for a realistic look. Low poly, stylized and 2D games skip this section.
+Applies to every 3D game. Only 2D games skip this section.
 
 The goal is to turn a visibly computer-generated 3D environment into a photorealistic, physically believable representation of reality.
+
+The [Party Assets realistic 3D guide](https://partyassets.dancepartygames.com/guides/realistic-3d) is required reading and required practice for every 3D game. It spells this section out as checks: textures on nearly every surface, what each material must show, real-world sizes, real lighting and shadows, and the scene audit and screenshot review to pass before shipping. Read it before any visual work, from the site or through the Party Assets MCP connector (the resource of the same URI), and follow it alongside the rules below.
 
 ### Lighting and illumination
 
@@ -115,7 +123,7 @@ The goal is to turn a visibly computer-generated 3D environment into a photoreal
 
 ## Realistic behavior
 
-Applies only to games whose aesthetic is realistic, 3D or not, alongside the visual rules above. Realistic visuals with floaty physics, robotic movement or flat sound still look fake, so how things move, sound and behave must match how they look.
+Applies to every 3D game and to 2D games that aim for a realistic look, alongside the visual rules above. Realistic visuals with floaty physics, robotic movement or flat sound still look fake, so how things move, sound and behave must match how they look.
 
 ### Physics
 

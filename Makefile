@@ -29,8 +29,8 @@ uninstall: ## Remove the global rules from Claude and Codex (keeps any of your o
 
 ##@ Repos
 
-install-repo: ## Set a repo up: make install-repo REPO=~/Sites/name
-	@$(CLI) install "$(REPO)"
+install-repo: ## Set a repo up: make install-repo REPO=~/Sites/name [PLATFORMS=frontend,backend]
+	@$(CLI) install "$(REPO)" "$(PLATFORMS)"
 
 sync: ## Copy docs/rules/ into a repo: make sync REPO=~/Sites/name
 	@$(CLI) sync "$(REPO)"
@@ -46,7 +46,7 @@ sync-all: ## Sync every installed repo under ~/Sites (ROOT=dir to change)
 version: ## Print the rules version and commit
 	@$(CLI) version
 
-release: test ## Test, stamp CHANGELOG.md, tag the next version and push (BUMP=patch|minor|major overrides the changelog)
+release: test ## Test, stamp CHANGELOG.md and fast-forward the release branch, whose workflow tags it (BUMP=patch|minor|major overrides the changelog)
 	@$(CLI) release "$(BUMP)"
 
 ##@ Development
