@@ -8,6 +8,9 @@ Applies to every game.
 - The frame rate stays steady at the target (at least 60 fps on the target hardware, or 30 fps for a deliberately cinematic game) with no stutters during play. Loading, streaming and shader compilation happen out of the player's way.
 - Simulation runs on a fixed timestep, so speed, physics and difficulty don't change with frame rate.
 - Progress is never lost: the game saves automatically at sensible points, saves are written so a crash or power loss mid-save can't corrupt them, and quitting keeps the player's place.
-- Pausing stops everything that can hurt the player. Settings for graphics, audio, controls, subtitles and accessibility are reachable from the pause menu.
+- Every game has a pause menu, opened with Escape on a keyboard, the Start or Menu button on a controller, and an on-screen pause button on touch screens.
+  - In a single-player game, pausing stops the game: everything that moves or can hurt the player stops until they resume.
+  - In a multiplayer game, the pause menu opens but the game keeps running for everyone, including the player who opened it. Make that clear in the menu.
+- Settings for graphics, audio, controls, subtitles and accessibility are reachable from the pause menu.
 - Accessibility: subtitles with speaker names, adjustable text size, colorblind-safe cues (never color alone), options to reduce camera shake, flashing and motion blur, and difficulty or assist options where the game has challenge.
 - The player always knows what to do next and why they failed. Teach mechanics by play rather than walls of text.

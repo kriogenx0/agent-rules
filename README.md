@@ -28,7 +28,7 @@ Which rules a repo gets follows the `Platforms` line in its `docs/project/settin
 | `mac`, `iOS` | native.md, app-releases.md, design-principles.md |
 | `audio-plugin` | audio-plugins.md |
 | `marketing-site` | marketing-sites.md, frontend.md |
-| `game` | the [game-rules](https://github.com/kriogenx0/game-rules) files: games.md, game-play.md, game-spawning.md, game-collision.md, game-realistic-3d.md, game-realistic-behavior.md |
+| `game` | the [game-rules](https://github.com/kriogenx0/game-rules) files: games.md, game-play.md, game-spawning.md, game-collision.md, game-realistic-3d.md, game-realistic-behavior.md, game-screen.md |
 
 `PLATFORMS` is optional. Without it, a new repo gets the template's `frontend, backend` placeholder, and the agent corrects it on its first session. To switch a repo's platforms, edit that line (or rerun `install-repo` with `PLATFORMS`) and sync: the new platforms' rules are added and the dropped ones removed (a dropped rule that was edited locally is kept until `FORCE=1`). A repo whose settings have no `Platforms` line gets every rule. The mapping lives in `platform_rules` in [bin/agent-rules](bin/agent-rules); update it when adding a platform.
 
