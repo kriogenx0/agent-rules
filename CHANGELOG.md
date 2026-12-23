@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+## v6.0.0 (2026-12-23)
+
 - **Breaking:** Games (game-rules v1.8.1): every game must have an art style the person chose, recorded in its own docs; agents ask before any visual work and never assume one, then follow it strictly (games.md).
 - **New:** Games (game-rules v1.8.1): the Realistic 3D rule names the required Realistic 3D in detail guide (`realistic-3d.md` in game-rules) and says to read it before any visual work (game-realistic-3d.md). The pause menu always lets the player quit and keeps the controls, for the player's device, behind a Controls button; touch controls prefer icons; buttons show a loader and stuck waits time out; messages to the player stay short (game-play.md, game-screen.md).
 
