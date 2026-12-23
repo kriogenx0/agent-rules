@@ -8,10 +8,20 @@ Applies to every game. The browser rules apply to games that run in a web browse
 - Nothing the player needs sits under a device's notch, camera cutout, rounded corners, status bar or home indicator. Keep controls, text and HUD inside the safe area (in a browser, `env(safe-area-inset-*)` with `viewport-fit=cover`), while the game's world still fills the screen behind them.
 - Expect the visible area to differ from the screen size: some devices and browsers leave space at the top or bottom, or change it as toolbars show and hide. Lay out from the size actually visible, and update on resize, rotation and toolbar changes.
 
+## Game UI
+
+- Menus, HUD, settings, inventory and every other piece of game UI follow the UI rules in [agent-rules](https://github.com/kriogenx0/agent-rules): its design principles (`design-principles.md`) for every game, and its frontend rules (`frontend.md`) for UI built with web technology.
+- Where they differ from these game rules, the game rules win. For example, text in a game can't be selected, though agent-rules keeps content text selectable.
+- The game's art style decides how the UI looks (see Art style in [Games](games.md)); agent-rules decides how it behaves and how clear it is.
+- Messages to the player use as few words as possible: "Game saved", not "Your game has been saved successfully". Keep the words the player needs to act, such as what went wrong and what to do next. Story and dialogue are not messages.
+- Every button reacts the moment it is pressed. If the result takes longer than about 300 ms (loading, saving, joining a match, buying), show a loader on or next to the button until it is done, and ignore repeat presses meanwhile.
+- The game never looks frozen. Loaders keep moving while work runs, long loads show real progress where it is known, and a wait that gets stuck times out with a short message and a way to retry or go back.
+
 ## Controls
 
 - On-screen controls never overlap each other, the HUD or the safe-area edges, at any screen size, aspect ratio or orientation the game supports.
 - Each touch control is large enough to hit reliably (at least 44 by 44 points) with space between neighbors, so a thumb on one doesn't press another.
+- Touch controls prefer icons to words, such as a crosshair for fire or two bars for pause. Use a short word when no familiar icon exists or when a wrong tap costs something ("Quit", "Delete save"). Icons share one style, are never emoji, and have a name for screen readers.
 
 ## No browser gestures
 

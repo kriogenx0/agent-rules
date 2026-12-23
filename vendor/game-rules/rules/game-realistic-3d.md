@@ -4,6 +4,8 @@ Applies to every 3D game, whether it aims for photorealism or a stylized look. O
 
 The goal is to turn a visibly computer-generated 3D environment into a photorealistic, physically believable representation of reality.
 
+The guide `realistic-3d.md` (Realistic 3D in detail) is required for every 3D game too. It spells this rule out as checks: textures on nearly every surface, what each material must show, real-world sizes, lighting and shadows, and the scene audit and screenshot review to pass before shipping. Read it before any visual work. This rule wins where the two disagree.
+
 ## Lighting and illumination
 
 - Replace flat, evenly distributed illumination with physically accurate, environment-driven lighting. Most of the illumination comes from actual, physically plausible light sources, such as windows, lamps, ceiling fixtures or sunlight.
