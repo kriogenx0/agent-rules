@@ -6,7 +6,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
-- **New:** Design principles: a form field's control follows its number of options: two use a toggle or checkbox, three a segmented control, four a dropdown, five or more a combobox by default (design-principles.md).
+- **New:** Design principles: a form field's control follows its number of options: two use a toggle or checkbox, three a segmented control, four or more a combobox by default (design-principles.md).
 
 ## v6.0.0 (2026-12-23)
 

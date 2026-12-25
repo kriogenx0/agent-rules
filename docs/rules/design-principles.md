@@ -60,4 +60,4 @@ Use an icon where it is clear and familiar, and prefer a familiar icon over text
 
 ### 14. Choose a form field's control by its number of options
 
-A field with two options uses a toggle or a checkbox: a toggle for a setting that takes effect right away, a checkbox in a form that is submitted. A field with three options uses a segmented control. A field with four options uses a dropdown. A field with five or more options uses a combobox by default: a dropdown people can type in to filter the options.
+A field with two options uses a toggle or a checkbox: a toggle for a setting that takes effect right away, a checkbox in a form that is submitted. A field with three options uses a segmented control. A field with four or more options uses a combobox by default: a dropdown people can type in to filter the options.
