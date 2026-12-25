@@ -57,3 +57,7 @@ Common actions can use an icon instead of text. Use your judgment about which ac
 ### 13. Icons are clear, familiar and monochrome
 
 Use an icon where it is clear and familiar, and prefer a familiar icon over text. Icons are monochrome so they can match the text color. The UI's own icons are never emojis, whether in navigation, buttons, menus, lists or empty states. Content people write or choose can use emojis, such as text, messages, or an emoji or image someone picks for something they made, like a project.
+
+### 14. Choose a form field's control by its number of options
+
+A field with two options uses a toggle or a checkbox: a toggle for a setting that takes effect right away, a checkbox in a form that is submitted. A field with three options uses a segmented control. A field with four or more options uses a dropdown.

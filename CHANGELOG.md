@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** Design principles: a form field's control follows its number of options: two use a toggle or checkbox, three a segmented control, four or more a dropdown (design-principles.md).
+
 ## v6.0.0 (2026-12-23)
 
 - **Breaking:** Games (game-rules v1.8.1): every game must have an art style the person chose, recorded in its own docs; agents ask before any visual work and never assume one, then follow it strictly (games.md).
