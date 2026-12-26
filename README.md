@@ -28,15 +28,13 @@ Which rules a repo gets follows the `Platforms` line in its `docs/project/settin
 | `mac`, `iOS` | native.md, app-releases.md, design-principles.md |
 | `audio-plugin` | audio-plugins.md |
 | `marketing-site` | marketing-sites.md, frontend.md |
-| `game` | every rule in the [game-rules](https://github.com/kriogenx0/game-rules) release named in [game-rules.version](game-rules.version), starting with games.md (see [Game rules](#game-rules)) |
+| `game` | every rule in the latest [game-rules](https://github.com/kriogenx0/game-rules) release, starting with games.md (see [Game rules](#game-rules)) |
 
 `PLATFORMS` is optional. Without it, a new repo gets the template's `frontend, backend` placeholder, and the agent corrects it on its first session. To switch a repo's platforms, edit that line (or rerun `install-repo` with `PLATFORMS`) and sync: the new platforms' rules are added and the dropped ones removed (a dropped rule that was edited locally is kept until `FORCE=1`). A repo whose settings have no `Platforms` line gets every rule. The mapping lives in `platform_rules` in [bin/agent-rules](bin/agent-rules); update it when adding a platform.
 
 ### Game rules
 
-The `game` platform's rules live in the public [game-rules](https://github.com/kriogenx0/game-rules) repo, so any game can use them. agent-rules keeps no copy of them: [game-rules.version](game-rules.version) names one game-rules release (such as `v1.16.0`), and installing or syncing a repo that gets the game rules fetches that release from GitHub and copies every file in its `rules/` into the repo's `docs/rules/`, each with a header naming the game-rules version. Each release is fetched once into `~/.cache/agent-rules/game-rules/` and reused, so only the first game sync after a version change needs the internet; if it can't be fetched, the sync stops and changes nothing. Repos without the `game` platform never fetch it.
-
-To move to a newer release, run `make game-rules` (the latest release, or `VERSION=v1.17.0`), which checks that the release can be fetched before changing game-rules.version, then add a CHANGELOG.md line, commit and release as usual. Change the rules themselves in game-rules. A rule name can't exist in both repos; sync refuses until one is renamed.
+The `game` platform's rules live in the public [game-rules](https://github.com/kriogenx0/game-rules) repo, so any game can use them. agent-rules keeps no copy of them and names no version: installing or syncing a repo that gets the game rules looks up the latest game-rules release on GitHub and copies every file in its `rules/` into the repo's `docs/rules/`, each with a header naming the game-rules version it came from. A new game-rules release reaches games on their next `make rules`, with no change or release here. Each release is downloaded once into `~/.cache/agent-rules/game-rules/` and reused. Without the internet, sync uses the newest release already cached and says so; with nothing cached, it stops and changes nothing. Repos without the `game` platform never fetch it. Change the rules themselves in game-rules. A rule name can't exist in both repos; sync refuses until one is renamed.
 
 Every repo also keeps `docs/project/settings.md` (start from [templates/settings.md](templates/settings.md)), which records:
 

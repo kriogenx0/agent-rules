@@ -10,8 +10,6 @@
 #   agent-rules check    <repo>     report what `sync` would change (exit 1 if anything)
 #   agent-rules sync-all [root]     sync every repo under root (default ~/Sites) that was installed
 #   agent-rules version             print the rules version (latest v* tag) and commit
-#   agent-rules update-game-rules [vX.Y.Z]
-#                                   set the game-rules release that game repos get (latest unless given)
 #   agent-rules release [part]      stamp CHANGELOG.md, commit it and fast-forward the release branch (part read from the changelog unless given)
 #   agent-rules ci-tag [notes-file] (release workflow) tag HEAD with the newest CHANGELOG.md version
 #
@@ -24,9 +22,9 @@
 # A repo gets every shared rule, plus the platform rules (frontend.md,
 # backend.md, ...) for the platforms its docs/project/settings.md lists, so a
 # game doesn't carry the marketing-site rules. The `game` platform's rules come
-# from the public game-rules repo: game-rules.version names a release, and
-# sync fetches it (once, into a cache) only for repos that need it, then copies
-# its rules like any other rule. Changing the Platforms line and
+# from the public game-rules repo: sync looks up its latest release, fetches it
+# (once, into a cache) only for repos that need it, then copies its rules like
+# any other rule. Changing the Platforms line and
 # syncing again adds the new platforms' rules and removes the old ones.
 #
 # Global rules are different: they're per-machine by definition, so Claude's
@@ -38,8 +36,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RULES_DIR="$ROOT/docs/rules"
 GAME_RULES_REPO="kriogenx0/game-rules"
-GAME_RULES_PIN="$ROOT/game-rules.version"
-# %s is the tag. Tests point this at a local tarball.
+# Tests point these at local files. %s in the tarball URL is the tag.
+GAME_RULES_LATEST="${AGENT_RULES_GAME_RULES_LATEST:-https://api.github.com/repos/$GAME_RULES_REPO/releases/latest}"
 GAME_RULES_TARBALL="${AGENT_RULES_GAME_RULES_TARBALL:-https://codeload.github.com/$GAME_RULES_REPO/tar.gz/refs/tags/%s}"
 GAME_RULES_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/agent-rules/game-rules"
 GAME_RULES_DIR=""   # set by load_game_rules, only for repos that get game rules
@@ -67,7 +65,7 @@ semver() {
 version() {
   local sha
   sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)" || sha="uncommitted"
-  if [ -n "$(git -C "$ROOT" status --porcelain -- docs/rules game-rules.version global 2>/dev/null)" ]; then
+  if [ -n "$(git -C "$ROOT" status --porcelain -- docs/rules global 2>/dev/null)" ]; then
     sha="$sha-dirty"
   fi
   echo "$(semver) ($sha)"
@@ -409,9 +407,17 @@ cmd_sync_all() {
 
 # ── Game rules ───────────────────────────────────────────────────────────────
 
-pinned_game_rules() {
-  [ -f "$GAME_RULES_PIN" ] || die "game-rules.version is missing; run \`make game-rules\`"
-  tr -d '[:space:]' < "$GAME_RULES_PIN"
+# The tag of the latest game-rules release. Without the internet, falls back
+# to the newest release already cached, and says so.
+latest_game_rules() {
+  local tag cached
+  tag="$(curl -fsSL "$GAME_RULES_LATEST" 2>/dev/null | sed -n 's/^ *"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1)" || tag=""
+  if [ -n "$tag" ]; then echo "$tag"; return 0; fi
+  cached="$(ls "$GAME_RULES_CACHE" 2>/dev/null | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sed 's/^v//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)" || cached=""
+  [ -z "$cached" ] || cached="v$cached"
+  [ -n "$cached" ] || die "couldn't look up the latest game-rules release, and none is cached (game repos need the internet for their first sync)"
+  note "couldn't look up the latest game-rules release; using cached $cached" >&2
+  echo "$cached"
 }
 
 # A repo gets the game rules when it lists `game`, or lists no platforms at all
@@ -447,30 +453,12 @@ fetch_game_rules() {
   echo "$dest"
 }
 
-# Make the pinned game-rules release the source of the game rules.
+# Make the latest game-rules release the source of the game rules.
 load_game_rules() {
+  local tag
   [ -z "$GAME_RULES_DIR" ] || return 0
-  GAME_RULES_DIR="$(fetch_game_rules "$(pinned_game_rules)")" || exit 1
-}
-
-# Point game-rules.version at a game-rules release: the one given (v1.2.0), or
-# the latest. Fetches it first, so a release that can't be fetched is never
-# pinned. Commit the change with a CHANGELOG.md line; game repos get it on
-# their next `make rules`.
-cmd_update_game_rules() {
-  local tag="${1:-}" old
-  if [ -z "$tag" ]; then
-    tag="$(curl -fsSL "https://api.github.com/repos/$GAME_RULES_REPO/releases/latest" | sed -n 's/^ *"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1)" ||
-      die "couldn't read the latest game-rules release"
-    [ -n "$tag" ] || die "game-rules has no release yet"
-  fi
+  tag="$(latest_game_rules)" || exit 1
   GAME_RULES_DIR="$(fetch_game_rules "$tag")" || exit 1
-  check_rule_names
-  old="$(cat "$GAME_RULES_PIN" 2>/dev/null | tr -d '[:space:]')" || old=""
-  echo "$tag" > "$GAME_RULES_PIN"
-  if [ "$old" = "$tag" ]; then echo "game-rules is already at $tag"
-  else echo "game-rules ${old:-(none)} -> $tag in game-rules.version"; fi
-  note "add a CHANGELOG.md line, commit, release, then \`make sync-all\`"
 }
 
 # ── Releases ─────────────────────────────────────────────────────────────────
@@ -633,7 +621,6 @@ case "${1:-}" in
   check) cmd_check "${2:-}" ;;
   sync-all) cmd_sync_all "${2:-}" ;;
   version) version ;;
-  update-game-rules) cmd_update_game_rules "${2:-}" ;;
   release) cmd_release "${2:-}" ;;
   ci-tag) cmd_ci_tag "${2:-}" ;;
   *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
