@@ -41,7 +41,7 @@ check: ## Show what a sync would change: make check REPO=~/Sites/name
 sync-all: ## Sync every installed repo under ~/Sites (ROOT=dir to change)
 	@$(CLI) sync-all "$(ROOT)"
 
-game-rules: ## Vendor a game-rules release into vendor/game-rules/ (VERSION=vX.Y.Z, default latest)
+game-rules: ## Point game-rules.version at a game-rules release (VERSION=vX.Y.Z, default latest)
 	@$(CLI) update-game-rules "$(VERSION)"
 
 ##@ Releases

@@ -11,7 +11,22 @@ trap 'rm -rf "$WORK"' EXIT
 
 AR="$WORK/agent-rules"
 mkdir -p "$AR"
-cp -R "$SRC/bin" "$SRC/docs" "$SRC/global" "$SRC/templates" "$SRC/vendor" "$AR/"
+cp -R "$SRC/bin" "$SRC/docs" "$SRC/global" "$SRC/templates" "$AR/"
+# A stand-in game-rules release, served as local tarballs instead of GitHub.
+GR="$WORK/game-rules-src"
+make_game_release() {  # make_game_release <version> <extra rule name or "">
+  local d="$GR/game-rules-$1"
+  mkdir -p "$d/rules"
+  printf '# Games\n\nStart here (%s).\n' "$1" > "$d/rules/games.md"
+  printf '# Play and feel\n' > "$d/rules/game-play.md"
+  printf '# Safe spawning\n' > "$d/rules/game-spawning.md"
+  [ -z "$2" ] || printf '# Extra\n' > "$d/rules/$2"
+  printf '{\n  "name": "game-rules",\n  "version": "%s"\n}\n' "$1" > "$d/index.json"
+  tar -czf "$GR/v$1.tar.gz" -C "$GR" "game-rules-$1"
+}
+mkdir -p "$GR"; make_game_release 1.0.0 ""; make_game_release 1.1.0 game-frame-rate.md
+echo v1.0.0 > "$AR/game-rules.version"
+export AGENT_RULES_GAME_RULES_TARBALL="file://$GR/%s.tar.gz" XDG_CACHE_HOME="$WORK/cache"
 printf '# Changelog\n\n## Unreleased\n\n## v1.0.0 (2026-01-01)\n\n- First.\n' > "$AR/CHANGELOG.md"
 git -C "$AR" init -q && git -C "$AR" add -A && git -C "$AR" -c user.name=t -c user.email=t@t commit -qm init
 git -C "$AR" -c user.name=t -c user.email=t@t tag -a v1.0.0 -m v1.0.0
@@ -25,7 +40,8 @@ bad() { FAIL=$((FAIL + 1)); echo "FAIL: $*"; }
 expect() { local desc="$1"; shift; if "$@" >/dev/null 2>&1; then ok; else bad "$desc"; fi; }
 expect_not() { local desc="$1"; shift; if "$@" >/dev/null 2>&1; then bad "$desc"; else ok; fi; }
 count() { grep -cF -- "$1" "$2" 2>/dev/null || echo 0; }
-nrules() { ls "$AR"/docs/rules/*.md "$AR"/vendor/game-rules/rules/*.md | wc -l | tr -d ' '; }
+GAME_SRC() { echo "$GR/game-rules-$(sed 's/^v//' "$AR/game-rules.version")/rules"; }
+nrules() { ls "$AR"/docs/rules/*.md "$(GAME_SRC)"/*.md | wc -l | tr -d ' '; }
 
 # ── install into a fresh repo ──
 R="$WORK/repo"; mkdir -p "$R"
@@ -87,11 +103,12 @@ expect_not "a rejected install writes nothing" test -e "$G/AGENTS.md"
 expect "install takes platforms" "$CLI" install "$G" "game, iOS"
 expect "install records the platforms" grep -qx -- "- \*\*Platforms:\*\* game, iOS" "$G/docs/project/settings.md"
 expect "the platform's rules are synced" test -f "$G/docs/rules/games.md"
-expect "every vendored game rule is synced" test -f "$G/docs/rules/game-play.md"
-expect "vendored game rules are loaded" grep -qx "@docs/rules/game-spawning.md" "$G/AGENTS.md"
-expect "game rules' header names game-rules and its version" grep -qF "from game-rules@$(sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$AR/vendor/game-rules/index.json") via agent-rules@" "$G/docs/rules/game-play.md"
+expect "every game rule is synced" test -f "$G/docs/rules/game-play.md"
+expect "game rules are loaded" grep -qx "@docs/rules/game-spawning.md" "$G/AGENTS.md"
+expect "game rules' header names game-rules and its version" grep -qF "from game-rules@1.0.0 via agent-rules@" "$G/docs/rules/game-play.md"
 expect "game rules' header says where to edit them" grep -qF "github.com/kriogenx0/game-rules" "$G/docs/rules/game-play.md"
-expect "game rule body matches the vendored copy" diff <(tail -n +2 "$G/docs/rules/game-play.md") "$AR/vendor/game-rules/rules/game-play.md"
+expect "game rule body matches the release" diff <(tail -n +2 "$G/docs/rules/game-play.md") "$(GAME_SRC)/game-play.md"
+expect "the release is cached" test -f "$WORK/cache/agent-rules/game-rules/v1.0.0/index.json"
 expect "platforms match case-insensitively" test -f "$G/docs/rules/native.md"
 expect "shared rules are synced" test -f "$G/docs/rules/conventions.md"
 expect_not "other platforms' rules are not synced" test -e "$G/docs/rules/marketing-sites.md"
@@ -123,12 +140,34 @@ N="$WORK/no-platforms"; mkdir -p "$N/docs/project"; printf '## Project Settings\
 "$CLI" install "$N" >/dev/null 2>&1
 [ "$(ls "$N"/docs/rules/*.md | wc -l | tr -d ' ')" = "$(nrules)" ] && ok || bad "a repo with no Platforms line gets every rule"
 
-# ── game rules come from vendor/game-rules ──
+# ── game rules come from the game-rules release named in game-rules.version ──
 M="$WORK/migrate"; mkdir -p "$M"
 "$CLI" install "$M" "game" >/dev/null 2>&1
 printf '<!-- agent-rules:synced from agent-rules@0.9.0 sha256:%s. -->\n# Old games\n' "$(printf '# Old games\n' | shasum -a 256 | cut -c1-12)" > "$M/docs/rules/games.md"
 "$CLI" sync "$M" >/dev/null 2>&1
-expect "an old synced games.md is replaced by game-rules' games.md" diff <(tail -n +2 "$M/docs/rules/games.md") "$AR/vendor/game-rules/rules/games.md"
+expect "an old synced games.md is replaced by game-rules' games.md" diff <(tail -n +2 "$M/docs/rules/games.md") "$(GAME_SRC)/games.md"
+OUT="$("$CLI" update-game-rules v1.1.0 2>&1)" && ok || bad "update-game-rules pins a release"
+expect "game-rules.version names the new release" grep -qx v1.1.0 "$AR/game-rules.version"
+expect_not "check reports the new game-rules release" "$CLI" check "$M"
+"$CLI" sync "$M" >/dev/null 2>&1
+expect "a rule new in that release is synced" test -f "$M/docs/rules/game-frame-rate.md"
+expect "synced game rules name the new release" grep -qF "from game-rules@1.1.0 " "$M/docs/rules/games.md"
+expect_not "update-game-rules won't pin a release it can't fetch" "$CLI" update-game-rules v9.9.9
+expect "a failed update keeps the pinned release" grep -qx v1.1.0 "$AR/game-rules.version"
+W="$WORK/web-only"; mkdir -p "$W"
+AGENT_RULES_GAME_RULES_TARBALL="file:///nowhere/%s.tar.gz" XDG_CACHE_HOME="$WORK/empty-cache" \
+  "$CLI" install "$W" "frontend" > "$WORK/web-only.log" 2>&1 && ok || bad "a repo without the game platform syncs without fetching game-rules"
+expect_not "a repo without the game platform syncs without errors" grep -qi "missing operand\|error" "$WORK/web-only.log"
+expect_not "a repo without the game platform gets no game rules" test -e "$W/docs/rules/games.md"
+expect_not "a game repo won't sync when game-rules can't be fetched" env AGENT_RULES_GAME_RULES_TARBALL="file:///nowhere/%s.tar.gz" XDG_CACHE_HOME="$WORK/empty-cache" "$CLI" sync "$M"
+expect "a failed fetch leaves the game rules in place" test -f "$M/docs/rules/game-play.md"
+echo "local tweak" >> "$M/docs/rules/game-spawning.md"
+sed -i.bak 's/^- \*\*Platforms:\*\* game/- **Platforms:** frontend/' "$M/docs/project/settings.md"
+expect_not "dropping game keeps an edited game rule" "$CLI" sync "$M"
+expect "the edited game rule survives" grep -q "local tweak" "$M/docs/rules/game-spawning.md"
+expect_not "unedited game rules are removed when game is dropped" test -e "$M/docs/rules/game-play.md"
+sed -i.bak 's/^- \*\*Platforms:\*\* frontend/- **Platforms:** game/' "$M/docs/project/settings.md"
+FORCE=1 "$CLI" sync "$M" >/dev/null 2>&1
 printf '# Clash\n' > "$AR/docs/rules/game-play.md"
 expect_not "sync refuses a rule name in both agent-rules and game-rules" "$CLI" sync "$M"
 expect "a refused sync keeps the game rules" test -f "$M/docs/rules/game-play.md"

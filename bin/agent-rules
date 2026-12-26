@@ -11,7 +11,7 @@
 #   agent-rules sync-all [root]     sync every repo under root (default ~/Sites) that was installed
 #   agent-rules version             print the rules version (latest v* tag) and commit
 #   agent-rules update-game-rules [vX.Y.Z]
-#                                   replace vendor/game-rules/ with a game-rules release (latest unless given)
+#                                   set the game-rules release that game repos get (latest unless given)
 #   agent-rules release [part]      stamp CHANGELOG.md, commit it and fast-forward the release branch (part read from the changelog unless given)
 #   agent-rules ci-tag [notes-file] (release workflow) tag HEAD with the newest CHANGELOG.md version
 #
@@ -24,8 +24,9 @@
 # A repo gets every shared rule, plus the platform rules (frontend.md,
 # backend.md, ...) for the platforms its docs/project/settings.md lists, so a
 # game doesn't carry the marketing-site rules. The `game` platform's rules come
-# from the public game-rules repo, vendored in vendor/game-rules/ by
-# `update-game-rules` and synced like any other rule. Changing the Platforms line and
+# from the public game-rules repo: game-rules.version names a release, and
+# sync fetches it (once, into a cache) only for repos that need it, then copies
+# its rules like any other rule. Changing the Platforms line and
 # syncing again adds the new platforms' rules and removes the old ones.
 #
 # Global rules are different: they're per-machine by definition, so Claude's
@@ -36,8 +37,12 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RULES_DIR="$ROOT/docs/rules"
-GAME_RULES_DIR="$ROOT/vendor/game-rules"
 GAME_RULES_REPO="kriogenx0/game-rules"
+GAME_RULES_PIN="$ROOT/game-rules.version"
+# %s is the tag. Tests point this at a local tarball.
+GAME_RULES_TARBALL="${AGENT_RULES_GAME_RULES_TARBALL:-https://codeload.github.com/$GAME_RULES_REPO/tar.gz/refs/tags/%s}"
+GAME_RULES_CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/agent-rules/game-rules"
+GAME_RULES_DIR=""   # set by load_game_rules, only for repos that get game rules
 GLOBAL_DIR="$ROOT/global"
 TEMPLATES_DIR="$ROOT/templates"
 
@@ -62,7 +67,7 @@ semver() {
 version() {
   local sha
   sha="$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null)" || sha="uncommitted"
-  if [ -n "$(git -C "$ROOT" status --porcelain -- docs/rules vendor global 2>/dev/null)" ]; then
+  if [ -n "$(git -C "$ROOT" status --porcelain -- docs/rules game-rules.version global 2>/dev/null)" ]; then
     sha="$sha-dirty"
   fi
   echo "$(semver) ($sha)"
@@ -76,16 +81,18 @@ body_of() { tail -n +2 "$1"; }
 is_synced() { [ -f "$1" ] && header_of "$1" | grep -q "$HEADER_TAG"; }
 recorded_hash() { header_of "$1" | sed -n 's/.*sha256:\([0-9a-f]*\).*/\1/p'; }
 
-# Every rule file: agent-rules' own, then the vendored game rules. A name may
-# appear only once, since synced repos keep them side by side in docs/rules/.
-game_rule_files() { [ -d "$GAME_RULES_DIR/rules" ] || return 0; find "$GAME_RULES_DIR/rules" -maxdepth 1 -name '*.md' -type f | sort; }
+# Every rule file: agent-rules' own, then the game rules once they are loaded.
+# A name may appear only once, since synced repos keep them side by side in
+# docs/rules/.
+game_rule_files() { [ -n "$GAME_RULES_DIR" ] && [ -d "$GAME_RULES_DIR/rules" ] || return 0; find "$GAME_RULES_DIR/rules" -maxdepth 1 -name '*.md' -type f | sort; }
 rule_files() { find "$RULES_DIR" -maxdepth 1 -name '*.md' -type f | sort; game_rule_files; }
 check_rule_names() {
   local dupes
   dupes="$(rule_files | xargs -n1 basename | sort | uniq -d | xargs)"
-  [ -z "$dupes" ] || die "rule name in both docs/rules/ and vendor/game-rules/rules/: $dupes"
+  [ -z "$dupes" ] || die "rule name in both agent-rules and game-rules: $dupes"
 }
-is_upstream() { [ -e "$RULES_DIR/$1" ] || [ -e "$GAME_RULES_DIR/rules/$1" ]; }
+is_upstream() { [ -e "$RULES_DIR/$1" ] || { [ -n "$GAME_RULES_DIR" ] && [ -e "$GAME_RULES_DIR/rules/$1" ]; }; }
+is_game_rule_copy() { header_of "$1" | grep -q "from game-rules@"; }
 game_rules_version() { sed -n 's/^ *"version": *"\([^"]*\)".*/\1/p' "$GAME_RULES_DIR/index.json" 2>/dev/null | head -n 1; }
 
 # The rules that apply only to some platforms. Every rule not named here is
@@ -99,7 +106,7 @@ platform_rules() {
     mac|ios) echo "native.md app-releases.md design-principles.md" ;;
     audio-plugin) echo "audio-plugins.md" ;;
     marketing-site) echo "marketing-sites.md frontend.md" ;;
-    game) game_rule_files | xargs -n1 basename | xargs ;;
+    game) game_rule_files | while read -r f; do basename "$f"; done | xargs ;;
     *) return 1 ;;
   esac
 }
@@ -214,7 +221,13 @@ plan() {
     [ -e "$target" ] || continue
     name="$(basename "$target")"
     if is_synced "$target" && ! is_upstream "$name"; then
-      "$action" stale "$name" "$target"
+      # A game rule in a repo that no longer lists `game` is excluded, so a
+      # local edit to it is kept like any other platform's rule.
+      if [ -z "$GAME_RULES_DIR" ] && is_game_rule_copy "$target"; then
+        "$action" excluded "$name" "$target"
+      else
+        "$action" stale "$name" "$target"
+      fi
     fi
   done
 }
@@ -224,7 +237,7 @@ write_synced() {
   name="$(basename "$src")"
   {
     case "$src" in
-      "$GAME_RULES_DIR"/*)
+      "$GAME_RULES_DIR"/rules/*)
         echo "<!-- $HEADER_TAG from game-rules@$(game_rules_version) via agent-rules@$(version) sha256:$(body_hash < "$src"). Edit rules/$name in github.com/$GAME_RULES_REPO, then update agent-rules and run \`make rules\`; local edits here are not kept. -->" ;;
       *)
         echo "<!-- $HEADER_TAG from agent-rules@$(version) sha256:$(body_hash < "$src"). Edit agent-rules/docs/rules/$name, then run \`make rules\`; local edits here are not kept. -->" ;;
@@ -283,8 +296,9 @@ loader_block() {
 
 cmd_sync() {
   local repo
-  check_rule_names
   repo="$(repo_path "${1:-}")"
+  ! needs_game_rules "$repo" || load_game_rules
+  check_rule_names
   SYNC_DEST="$repo/docs/rules"
   mkdir -p "$SYNC_DEST"
   echo "Syncing agent-rules@$(version) into $repo"
@@ -302,8 +316,9 @@ cmd_sync() {
 
 cmd_check() {
   local repo
-  check_rule_names
   repo="$(repo_path "${1:-}")"
+  ! needs_game_rules "$repo" || load_game_rules
+  check_rule_names
   CHECK_FOUND=0
   echo "Checking $repo against agent-rules@$(version)"
   describe_platforms "$repo"
@@ -394,29 +409,67 @@ cmd_sync_all() {
 
 # ── Game rules ───────────────────────────────────────────────────────────────
 
-# Replace vendor/game-rules/ with the rules/ folder and index.json of a
-# game-rules release: the one given (v1.2.0), or the latest. Commit the result
-# with a CHANGELOG.md line; synced repos get it on their next `make rules`.
+pinned_game_rules() {
+  [ -f "$GAME_RULES_PIN" ] || die "game-rules.version is missing; run \`make game-rules\`"
+  tr -d '[:space:]' < "$GAME_RULES_PIN"
+}
+
+# A repo gets the game rules when it lists `game`, or lists no platforms at all
+# (and so gets every rule).
+needs_game_rules() {
+  local platforms
+  platforms="$(repo_platforms "$1")" || platforms=""
+  [ -z "$platforms" ] && return 0
+  case " $platforms " in *" game "*) return 0 ;; esac
+  return 1
+}
+
+# Fetch game-rules release $1 into the cache, unless it is already there, and
+# print its directory. Each release is fetched once and never changes.
+fetch_game_rules() {
+  local tag="$1" dest="$GAME_RULES_CACHE/$1" tmp dir url
+  [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "game-rules version must look like v1.2.0, not: $tag"
+  if [ ! -f "$dest/index.json" ] || [ ! -d "$dest/rules" ]; then
+    url="$(printf "$GAME_RULES_TARBALL" "$tag")"
+    tmp="$(mktemp -d)"
+    curl -fsSL "$url" 2>/dev/null | tar -xz -C "$tmp" 2>/dev/null ||
+      { rm -rf "$tmp"; die "couldn't fetch game-rules $tag from $url (game repos need the internet until it is cached)"; }
+    dir="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+    [ -n "$dir" ] && [ -f "$dir/index.json" ] && [ -d "$dir/rules" ] ||
+      { rm -rf "$tmp"; die "game-rules $tag has no rules/ and index.json"; }
+    mkdir -p "$GAME_RULES_CACHE"
+    rm -rf "$dest.tmp"
+    mkdir -p "$dest.tmp"
+    cp -R "$dir/rules" "$dir/index.json" "$dest.tmp/"
+    rm -rf "$tmp" "$dest"
+    mv "$dest.tmp" "$dest"
+  fi
+  echo "$dest"
+}
+
+# Make the pinned game-rules release the source of the game rules.
+load_game_rules() {
+  [ -z "$GAME_RULES_DIR" ] || return 0
+  GAME_RULES_DIR="$(fetch_game_rules "$(pinned_game_rules)")" || exit 1
+}
+
+# Point game-rules.version at a game-rules release: the one given (v1.2.0), or
+# the latest. Fetches it first, so a release that can't be fetched is never
+# pinned. Commit the change with a CHANGELOG.md line; game repos get it on
+# their next `make rules`.
 cmd_update_game_rules() {
-  local tag="${1:-}" tmp dir
+  local tag="${1:-}" old
   if [ -z "$tag" ]; then
     tag="$(curl -fsSL "https://api.github.com/repos/$GAME_RULES_REPO/releases/latest" | sed -n 's/^ *"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1)" ||
       die "couldn't read the latest game-rules release"
     [ -n "$tag" ] || die "game-rules has no release yet"
   fi
-  [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "game-rules version must look like v1.2.0, not: $tag"
-  tmp="$(mktemp -d)"
-  curl -fsSL "https://codeload.github.com/$GAME_RULES_REPO/tar.gz/refs/tags/$tag" | tar -xz -C "$tmp" ||
-    { rm -rf "$tmp"; die "couldn't download game-rules $tag"; }
-  dir="$(find "$tmp" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-  [ -f "$dir/index.json" ] && [ -d "$dir/rules" ] || { rm -rf "$tmp"; die "game-rules $tag has no rules/ and index.json"; }
-  rm -rf "$GAME_RULES_DIR"
-  mkdir -p "$GAME_RULES_DIR"
-  cp -R "$dir/rules" "$dir/index.json" "$GAME_RULES_DIR/"
-  rm -rf "$tmp"
+  GAME_RULES_DIR="$(fetch_game_rules "$tag")" || exit 1
   check_rule_names
-  echo "Vendored game-rules $tag into vendor/game-rules/"
-  git -C "$ROOT" status --short -- vendor/game-rules | sed 's/^/  /'
+  old="$(cat "$GAME_RULES_PIN" 2>/dev/null | tr -d '[:space:]')" || old=""
+  echo "$tag" > "$GAME_RULES_PIN"
+  if [ "$old" = "$tag" ]; then echo "game-rules is already at $tag"
+  else echo "game-rules ${old:-(none)} -> $tag in game-rules.version"; fi
   note "add a CHANGELOG.md line, commit, release, then \`make sync-all\`"
 }
 

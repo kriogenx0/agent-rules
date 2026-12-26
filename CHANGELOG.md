@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **Breaking:** Games: agent-rules no longer keeps a copy of the game rules. `game-rules.version` names a [game-rules](https://github.com/kriogenx0/game-rules) release, and installing or syncing a repo with the `game` platform fetches it from GitHub (cached in `~/.cache/agent-rules/game-rules/` after the first time), so setting up a game needs the internet. `make game-rules` moves to a newer release.
+- **Breaking:** Games (game-rules v1.16.0, up from v1.8.1): a new Frame rate rule (game-frame-rate.md) requires staying above 60 fps on the slowest supported device, and the 30 fps exception for cinematic games is gone. Also: leaving a single-player game pauses it, every unit takes time to turn, loaders are a strict requirement, simpler distant models are allowed, and games also apply agent-rules.
 - **New:** Design principles: a form field's control follows its number of options: two use a toggle or checkbox, three a segmented control, four or more a combobox by default (design-principles.md).
 
 ## v6.0.0 (2026-12-23)
