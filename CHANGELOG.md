@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+## v7.1.0 (2026-12-27)
+
 - **New:** Games: agent-rules no longer names a game-rules version. Installing or syncing a repo with the `game` platform gets the latest game-rules release, so new game rules reach games on their next `make rules` without an agent-rules release. Offline, sync uses the newest cached release. `game-rules.version` and `make game-rules` are gone.
 ## v7.0.0 (2026-12-26)
 
