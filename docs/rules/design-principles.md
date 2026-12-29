@@ -48,14 +48,14 @@ A control responds to interaction (hover, click, tap, focus, drag, a change in t
 
 ### 11. Show that something is happening (strict)
 
-Every button, link and control reacts the moment it is pressed. If its result can take longer than 300ms (a server request, saving, uploading, opening a page, heavy work in the browser), show a loader: a small spinner or progress bar in or next to the thing the user acted on, without changing that control's size. Block the whole page only when the whole page is loading.
+Whenever people do something and expect a reaction (a click, tap, key press, drag, submitting a form, opening a page), they see one right away. If the result can take longer than 300ms (a server request, saving, uploading, opening a page, heavy work in the browser), show a loader: a small spinner or progress bar in or next to what they acted on, without changing its size. Block the whole page only when the whole page is loading.
 
 These are required, with no exceptions:
 
-- **No press goes 1 second without a loader.** If a press can leave the screen unchanged for a second or more, it must show a loader. A press that seems to do nothing for a second is a bug, even when only a slow device or connection shows it.
-- The loader stays until the result or an error appears, and the control ignores repeat presses meanwhile.
+- **No one waits 1 second for a reaction without a loader.** If an action can leave people waiting a second or more with nothing changing, it must show a loader. An action that seems to do nothing for a second is a bug, even when only a slow device or connection shows it.
+- The loader stays until the result or an error appears, and the same action can't be started again meanwhile.
 - If the work blocks the page (heavy work in the browser), draw the loader first and only then start the work, so it is never stuck before it appears.
-- Before calling a feature done, try every action that can be slow with a throttled network and CPU and nothing cached, and fix any press that waits without a loader.
+- Before calling a feature done, try every action that can be slow with a throttled network and CPU and nothing cached, and fix any that waits without a loader.
 
 ### 12. Common actions can use icons
 
