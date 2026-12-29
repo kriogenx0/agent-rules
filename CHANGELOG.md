@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+## v7.2.0 (2026-12-29)
+
 - **New:** Design principles: loaders are strict. No press may go 1 second without a visible loader (still shown from 300ms where the wait can be longer), the loader stays until the result or an error appears, repeat presses are ignored meanwhile, and slow actions are tested with a throttled network and CPU (design-principles.md).
 
 ## v7.1.0 (2026-12-27)
