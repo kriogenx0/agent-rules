@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** Design principles: loaders are strict. No press may go 1 second without a visible loader (still shown from 300ms where the wait can be longer), the loader stays until the result or an error appears, repeat presses are ignored meanwhile, and slow actions are tested with a throttled network and CPU (design-principles.md).
+
 ## v7.1.0 (2026-12-27)
 
 - **New:** Games: agent-rules no longer names a game-rules version. Installing or syncing a repo with the `game` platform gets the latest game-rules release, so new game rules reach games on their next `make rules` without an agent-rules release. Offline, sync uses the newest cached release. `game-rules.version` and `make game-rules` are gone.

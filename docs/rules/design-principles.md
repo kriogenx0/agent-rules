@@ -46,9 +46,16 @@ Consider both how much the user sees at once and how many interactions it takes 
 
 A control responds to interaction (hover, click, tap, focus, drag, a change in the mouse cursor) across its whole visible box and nowhere outside it. For example, hovering, clicking or tapping anywhere inside a text field's border, padding included, changes its state, shows its cursor and focuses it. Anything drawn as part of a control's state counts as part of the control. A focus ring, outline or glow therefore sits inside the box (for example an inset `box-shadow`), never outside it. If a frame is drawn around a native control that covers only part of it, such as a text field that only responds on its text line, the frame must forward every interaction to the control. The one exception is dragging: once a drag has started, it can continue outside the box.
 
-### 11. Show that something is happening
+### 11. Show that something is happening (strict)
 
-When people are waiting, give a subtle sign that work is in progress. If someone clicks something and waits for the server to respond, show a loader. Show one whenever the wait could be longer than 300ms. Put a small spinner or progress bar in or next to the thing the user acted on, without changing that control's size. Block the whole page only when the whole page is loading.
+Every button, link and control reacts the moment it is pressed. If its result can take longer than 300ms (a server request, saving, uploading, opening a page, heavy work in the browser), show a loader: a small spinner or progress bar in or next to the thing the user acted on, without changing that control's size. Block the whole page only when the whole page is loading.
+
+These are required, with no exceptions:
+
+- **No press goes 1 second without a loader.** If a press can leave the screen unchanged for a second or more, it must show a loader. A press that seems to do nothing for a second is a bug, even when only a slow device or connection shows it.
+- The loader stays until the result or an error appears, and the control ignores repeat presses meanwhile.
+- If the work blocks the page (heavy work in the browser), draw the loader first and only then start the work, so it is never stuck before it appears.
+- Before calling a feature done, try every action that can be slow with a throttled network and CPU and nothing cached, and fix any press that waits without a loader.
 
 ### 12. Common actions can use icons
 
