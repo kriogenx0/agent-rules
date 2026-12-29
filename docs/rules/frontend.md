@@ -49,6 +49,9 @@ Common recurring pieces (buttons, inputs, text fields, selects, dropdowns, check
 #### Views
 Every page is its own view, in a views directory. A view's folder holds every file for it (markup, scripts, styles) and its page-specific components; shared components stay in a shared folder. A view's root element (its outermost, parent-most element) has a lowercase class prefixed `view-` (`view-studies-list`). Only the root needs the prefix; its children can use any class names. The view's stylesheet may override UI component styles. Areas for different roles or "realms" each get their own folder inside the views directory, unless there is only one. A view sets its own page title where it makes sense.
 
+#### Sign-in Forms
+Never authenticate with a password alone. Every sign-in, sign-up and password change asks for a username (or email) together with the password, in one form with a submit button, so the browser and password managers can save the pair and fill it in next time. Mark the fields for them: `autocomplete="username"` on the username, `autocomplete="current-password"` on a sign-in password and `autocomplete="new-password"` on a new one. If the app already knows the username (a re-entry or password change), still include the username field, filled in and hidden or read-only. Native apps do the same with the platform's username and password field types.
+
 #### Favicon, Apple Touch Icon and Open Graph
 Every website ships these, whether it's an app, a marketing site or a single page. A page isn't done without them.
 - **Favicon:** an SVG favicon that reads on both light and dark browser tabs, plus a 32×32 `favicon.ico` fallback.
