@@ -6,6 +6,8 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+## v7.3.0 (2026-12-30)
+
 - **New:** Frontend: never authenticate with a password alone. Sign-in forms pair the password with a username (or email) field, marked with `autocomplete` values, so browsers and password managers can save and fill the login (frontend.md).
 - Design principles: the strict loader rule covers any action where people expect a reaction (click, tap, key press, drag, form, page), not only button presses (design-principles.md).
 
