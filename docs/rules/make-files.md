@@ -10,7 +10,8 @@ Some examples are:
 - make dev - Run `make dev` and open it.
 - make build - Build for development once.
 - make running - Check to see if its running.
-- make test - Run every test suite.
+- make test - Run the quick checks: lint, type check, fast tests and build. CI runs this, so keep its tests under about a minute.
+- make test-all - Run every test, the slow ones too. For a nightly run when there has been a change. If every test is quick, it just runs `make test`.
 - make clean - Clean existing builds and artifacts.
 - make down - kill app. Stop any containers or background processes it started.
 - make help - help for all make commands, grouped by category.
