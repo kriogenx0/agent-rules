@@ -6,6 +6,7 @@ Add a line under **Unreleased** in the same commit as the change. Start it with 
 
 ## Unreleased
 
+- **New:** Design principles: buttons prefer a clear icon with a tooltip over text; buttons with no clear icon and form submit buttons keep their words, and icon buttons carry an accessible name (design-principles.md).
 - **New:** Make files: every project has a quick suite for CI (`make test`) and a full one for nightly runs (`make test-all`) (make-files.md).
 
 ## v7.3.0 (2026-12-30)

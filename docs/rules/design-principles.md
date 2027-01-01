@@ -57,9 +57,14 @@ These are required, with no exceptions:
 - If the work blocks the page (heavy work in the browser), draw the loader first and only then start the work, so it is never stuck before it appears.
 - Before calling a feature done, try every action that can be slow with a throttled network and CPU and nothing cached, and fix any that waits without a loader.
 
-### 12. Common actions can use icons
+### 12. Buttons prefer icons with tooltips
 
-Common actions can use an icon instead of text. Use your judgment about which actions are common, such as close, add, delete, edit and search. A button with an uncommon icon needs a tooltip that names its action, so no one has to guess what it does.
+A button shows a clear, familiar icon instead of text, with a tooltip that names its action, such as edit, delete, remove, add, close, search, copy, share, download, upload, preview, play and settings. Keep a text label in two cases:
+
+- **No clear icon.** When no icon says the action plainly (Publish, Approve, Mark as booked), use words. Never invent an icon that needs its tooltip to be understood.
+- **Form submit buttons.** The button that submits a form (Save, Send, Create, Sign in) keeps its text and has no icon. Cancel next to it keeps its text too.
+
+Tooltips don't show on touch screens, so every icon button also has an accessible name (`aria-label`, or the platform's accessibility label) that matches its tooltip, and its icon must be one people recognize without the tooltip. An icon button keeps the 44×44px touch target on phones.
 
 ### 13. Icons are clear, familiar and monochrome
 
